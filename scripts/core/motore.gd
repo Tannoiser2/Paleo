@@ -876,7 +876,7 @@ func _esegui_opzione(i: int, id: int, o: Dictionary, per_aiuto: bool) -> bool:
 		await _esegui_negativa(i, id, o)
 		return true
 	# aiutanti
-	if not _fattibile(i, posti, o, id, false) or _qualcuno_vuole_aiutare(i, posti):
+	if not _fattibile(i, posti, o, id, false):
 		var candidati := []
 		for j in giocatori.size():
 			if not posti.has(j) and _puo_aiutare(j):
@@ -966,11 +966,7 @@ func _esegui_opzione(i: int, id: int, o: Dictionary, per_aiuto: bool) -> bool:
 	# carte da scartare (le rosse fanno danno)
 	if int(o["carte"]) > 0:
 		await _scarta_dal_mazzo(i, int(o["carte"]), posti)
-	if varianti.get("lunghe_strade", false):
-		for p in posti.slice(1):
-			await _scarta_dal_mazzo(p, 2, [p])
-	for p in posti.slice(1):
-		_aiutante_usato(p)
+	await _usa_aiutanti(posti.slice(1))
 	# carta aiutata nel gruppo di un altro / distruzione per carta aiutata
 	if per_aiuto and o["distruggi"]:
 		_rimuovi_carta_ovunque(id)
@@ -994,9 +990,18 @@ func _esegui_opzione(i: int, id: int, o: Dictionary, per_aiuto: bool) -> bool:
 	return true
 
 
-func _qualcuno_vuole_aiutare(i: int, posti: Array) -> bool:
-	# L'aiuto è sempre facoltativo: lo si propone solo se serve davvero (o per il bottino, scelto dai compagni IA mai).
-	return false
+func _opzione_aiutante(j: int) -> Dictionary:
+	var ab := abilita_permanenti([j])
+	return {"testo": "%s aiuta (Forza %d, Percezione %d, Destrezza %d)" % [giocatori[j]["nome"], ab["F"], ab["P"], ab["D"]], "posto": j}
+
+
+func _accetta_aiuto(i: int, p: int, o: Dictionary, id: int) -> bool:
+	if giocatori[p]["ia"] or p == i:
+		return true
+	var ok = await chiedi(p, {"tipo": "consenso", "titolo": "%s chiede il tuo aiuto" % giocatori[i]["nome"],
+		"testo": "Per «%s» (%s). Aiutando usi l'opzione «aiutare» della tua carta «%s»." % [C[id]["nome"], descrivi_opzione(o, id), C[giocatori[p]["rivelata"]]["nome"]],
+		"opzioni": [{"testo": "Sì, aiuto"}, {"testo": "No"}], "conferma": true})
+	return int(ok) == 0
 
 
 func _scegli_aiutanti(i: int, posti: Array, candidati: Array, o: Dictionary, id: int) -> Array:
@@ -1007,8 +1012,7 @@ func _scegli_aiutanti(i: int, posti: Array, candidati: Array, o: Dictionary, id:
 		var opz := []
 		for j in candidati:
 			if not scelti.has(j):
-				var ab := abilita_permanenti([j])
-				opz.append({"testo": "%s aiuta (Forza %d, Percezione %d, Destrezza %d)" % [giocatori[j]["nome"], ab["F"], ab["P"], ab["D"]], "posto": j})
+				opz.append(_opzione_aiutante(j))
 		if opz.is_empty():
 			break
 		opz.append({"testo": "Nessun altro aiuto", "posto": -1})
@@ -1017,16 +1021,19 @@ func _scegli_aiutanti(i: int, posti: Array, candidati: Array, o: Dictionary, id:
 		var p: int = opz[int(r)]["posto"]
 		if p < 0:
 			break
-		# chi aiuta usa la propria carta: se è una persona, deve essere d'accordo
-		if not giocatori[p]["ia"] and p != i:
-			var ok = await chiedi(p, {"tipo": "consenso", "titolo": "%s chiede il tuo aiuto" % giocatori[i]["nome"],
-				"testo": "Per «%s» (%s). Aiutando usi l'opzione «aiutare» della tua carta «%s»." % [C[id]["nome"], descrivi_opzione(o, id), C[giocatori[p]["rivelata"]]["nome"]],
-				"opzioni": [{"testo": "Sì, aiuto"}, {"testo": "No"}], "conferma": true})
-			if int(ok) != 0:
-				candidati.erase(p)
-				continue
-		scelti.append(p)
+		if await _accetta_aiuto(i, p, o, id):
+			scelti.append(p)
+		else:
+			candidati.erase(p)
 	return scelti
+
+
+func _usa_aiutanti(aiutanti: Array) -> void:
+	if varianti.get("lunghe_strade", false):
+		for p in aiutanti:
+			await _scarta_dal_mazzo(p, 2, [p])
+	for p in aiutanti:
+		_aiutante_usato(p)
 
 
 func _aiutante_usato(p: int) -> void:
@@ -1138,7 +1145,7 @@ func _bottino(i: int, posti: Array, o: Dictionary, id: int, cacciatori: bool) ->
 	for k in int(gu.get("V", 0)):
 		await _guadagna_vittoria(i)
 	if int(gu.get("costruisci", 0)) > 0:
-		await _costruisci(i, posti, int(gu["costruisci"]))
+		await _costruisci(i, posti, o, id)
 	for n in gu.get("G", []):
 		await _segreto(i, posti, int(n))
 
@@ -1345,19 +1352,65 @@ func _testo_paga(paga: Dictionary) -> String:
 	return ", ".join(t)
 
 
-func _costruisci(i: int, posti: Array, n: int) -> void:
-	for k in n:
-		var possibili := _idee_costruibili(posti)
+func _aiutanti_costruzione(posti: Array) -> Array:
+	var candidati := []
+	for j in giocatori.size():
+		if posti.has(j) or not _puo_aiutare(j):
+			continue
+		if varianti.get("lunghe_strade", false) and giocatori[j]["mazzo"].size() < 2:
+			continue
+		candidati.append(j)
+	return candidati
+
+
+func _costruisci(i: int, posti: Array, azione: Dictionary, fonte: int) -> void:
+	var n := int(azione["guadagna"]["costruisci"])
+	# Anche chi sa già costruire una torcia può chiedere aiuto per la zattera
+	# o per dare un attrezzo a un compagno. Un aiuto vale per tutta l'azione.
+	var candidati := _aiutanti_costruzione(posti)
+	var nuovi := []
+	var k := 0
+	while k < n:
+		var partecipanti := posti + nuovi
+		var possibili := _idee_costruibili(partecipanti)
 		if possibili.is_empty():
 			break
 		var opz := []
 		for x in possibili:
 			opz.append({"testo": "Costruisci: " + x["testo"], "x": x})
 		opz.append({"testo": "Basta così", "x": {}})
-		var r = await chiedi(i, {"tipo": "costruisci", "titolo": "Costruire (%d di %d)" % [k + 1, n], "testo": "Scegli un'idea del banco di lavoro.", "opzioni": opz, "conferma": true})
+		# Mantieni gli indici di tutte le scelte già presenti nei salvataggi.
+		for j in candidati:
+			var invito := _opzione_aiutante(j)
+			var insieme := _idee_costruibili(partecipanti + [j])
+			var nomi := []
+			for idea in insieme:
+				if idea.has("carta") and not possibili.has(idea):
+					nomi.append(C[idea["carta"]]["nome"])
+			if not nomi.is_empty():
+				invito["testo"] += " — " + ", ".join(nomi)
+			invito["idee"] = insieme
+			opz.append(invito)
+		var r = await chiedi(i, {"tipo": "costruisci", "titolo": "Costruire (%d di %d)" % [k + 1, n],
+			"testo": "Scegli un'idea del banco di lavoro.", "opzioni": opz, "conferma": true})
+		if opz[int(r)].has("posto"):
+			var j: int = opz[int(r)]["posto"]
+			candidati.erase(j)
+			if await _accetta_aiuto(i, j, azione, fonte):
+				nuovi.append(j)
+			continue
 		var x: Dictionary = opz[int(r)]["x"]
 		if x.is_empty():
 			break
+		# Non spendere la carta del compagno se si esce senza costruire.
+		if not nuovi.is_empty():
+			posti = partecipanti
+			await _usa_aiutanti(nuovi)
+			nuovi.clear()
+			# Un danno da Lunghe strade può aver tolto un'abilità necessaria.
+			if varianti.get("lunghe_strade", false) and not _idee_costruibili(posti).has(x):
+				continue
+		k += 1
 		if x.has("base"):
 			var b: Dictionary = x["base"]
 			for rr in b["paga"]:
