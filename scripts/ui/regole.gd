@@ -77,11 +77,11 @@ func _ready() -> void:
 	p.add_child(v)
 	var h := HBoxContainer.new()
 	v.add_child(h)
-	h.add_child(UI.titolo("Regole di Paleo", 56))
+	h.add_child(UI.titolo(Lingua.t("Regole di Paleo"), 56))
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(sp)
-	var b := UI.bottone("Chiudi" if finestra else "Torna al menu", 22)
+	var b := UI.bottone(Lingua.t("Chiudi") if finestra else Lingua.t("Torna al menu"), 22)
 	b.pressed.connect(_chiudi)
 	h.add_child(b)
 	var t := RichTextLabel.new()
@@ -89,7 +89,7 @@ func _ready() -> void:
 	t.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	t.add_theme_font_size_override("normal_font_size", 21)
 	t.add_theme_font_size_override("bold_font_size", 21)
-	t.text = REGOLE
+	t.text = Lingua.regole(REGOLE)
 	v.add_child(t)
 
 

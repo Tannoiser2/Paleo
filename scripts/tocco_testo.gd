@@ -58,7 +58,7 @@ func _chiedi(campo: Control) -> void:
 		return
 	var titolo: String = campo.placeholder_text
 	if titolo.strip_edges() == "":
-		titolo = campo.tooltip_text if campo.tooltip_text.strip_edges() != "" else "Scrivi il testo"
+		titolo = campo.tooltip_text if campo.tooltip_text.strip_edges() != "" else Lingua.t("Scrivi il testo")
 	var js := "(function(){var v = window.prompt(%s, %s); return v === null ? '__annulla__' : v;})()" % [JSON.stringify(titolo), JSON.stringify(campo.text)]
 	var v = JavaScriptBridge.eval(js, true)
 	campo.release_focus()

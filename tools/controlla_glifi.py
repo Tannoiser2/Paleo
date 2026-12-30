@@ -37,6 +37,16 @@ for f in glob.glob("scripts/**/*.gd", recursive=True):
 for c in json.load(open("data/carte.json", encoding="utf-8")):
     controlla(c["nome"], "carta %d" % c["id"], cm_testo + cm_titoli)
 controlla("PALEO", "logo", [logo])
+cm_zh = [set(TTFont("assets/fonts/NotoSansSC-VF.ttf").getBestCmap())]
+with open("locales/zh_CN.json", encoding="utf-8") as f:
+    zh = json.load(f)
+for sezione in ("messaggi", "carte", "spiegazioni"):
+    for chiave, testo in zh[sezione].items():
+        controlla(testo, f"{sezione}: {chiave}", cm_zh)
+controlla("\n".join(zh["regole"]), "regole", cm_zh)
+with open("locales/index.json", encoding="utf-8") as f:
+    for lingua in json.load(f).values():
+        controlla(lingua, "lingue", cm_zh)
 for ch, where in bad.items():
     print("MANCA %r U+%04X: %s" % (ch, ord(ch), ", ".join(sorted(set(where))[:5])))
 print("glifi ok" if not bad else "%d caratteri non disponibili" % len(bad))

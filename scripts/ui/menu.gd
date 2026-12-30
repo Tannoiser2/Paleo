@@ -27,7 +27,7 @@ func _ready() -> void:
 	livello = st.get("livello", 0)
 	usa_livello = st.get("usa_livello", true)
 	moduli_liberi = st.get("moduli_liberi", {"A": true, "B": true})
-	gruppi = st.get("gruppi", [{"nome": "Stefano", "ia": false}, {"nome": "Ayla", "ia": true}])
+	gruppi = st.get("gruppi", [{"nome": Lingua.t("Stefano"), "ia": false}, {"nome": Lingua.t("Ayla"), "ia": true}])
 	varianti = st.get("varianti", {})
 	vista3d = st.get("vista3d", false)
 	ritardo = st.get("ritardo", 0.7)
@@ -39,6 +39,13 @@ func _ready() -> void:
 func _salva() -> void:
 	main.menu_state = {"livello": livello, "usa_livello": usa_livello, "moduli_liberi": moduli_liberi, "gruppi": gruppi,
 		"varianti": varianti, "vista3d": vista3d, "ritardo": ritardo}
+
+
+func _cambia_lingua(indice: int) -> void:
+	_salva()
+	Lingua.imposta(Lingua.elenco.keys()[indice], true)
+	main.theme = UI.make_theme()
+	main.show_menu()
 
 
 func _costruisci() -> void:
@@ -64,9 +71,9 @@ func _costruisci() -> void:
 	logo.add_theme_constant_override("shadow_offset_x", 5)
 	logo.add_theme_constant_override("shadow_offset_y", 5)
 	sx.add_child(logo)
-	var sott := UI.titolo("Un nuovo giorno nell'età della pietra", 46, UI.PERGAMENA)
+	var sott := UI.titolo(Lingua.t("Un nuovo giorno nell'età della pietra"), 46, UI.PERGAMENA)
 	sx.add_child(sott)
-	var intro := UI.etichetta("La vostra tribù lotta insieme per sopravvivere e per completare la pittura rupestre. Esplorate boschi, fiumi e montagne, cacciate, inventate attrezzi... e attenti a belve, tempeste e tribù nemiche.", 21, UI.CENERE)
+	var intro := UI.etichetta(Lingua.t("La vostra tribù lotta insieme per sopravvivere e per completare la pittura rupestre. Esplorate boschi, fiumi e montagne, cacciate, inventate attrezzi... e attenti a belve, tempeste e tribù nemiche."), 21, UI.CENERE)
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	intro.custom_minimum_size.x = 520
 	sx.add_child(intro)
@@ -78,7 +85,7 @@ func _costruisci() -> void:
 	var bt := VBoxContainer.new()
 	bt.add_theme_constant_override("separation", 10)
 	sx.add_child(bt)
-	var b_gioca := UI.bottone("Inizia la partita", 30)
+	var b_gioca := UI.bottone(Lingua.t("Inizia la partita"), 30)
 	b_gioca.custom_minimum_size = Vector2(360, 64)
 	b_gioca.pressed.connect(_inizia)
 	bt.add_child(b_gioca)
@@ -86,18 +93,18 @@ func _costruisci() -> void:
 	if not sav.is_empty() and sav.get("config", {}) is Dictionary:
 		var cf: Dictionary = sav["config"]
 		var mods: Array = cf.get("moduli", [])
-		var b_cont := UI.bottone("Continua la partita (giorno %d, moduli %s)" % [int(sav.get("giorno", 1)), " + ".join(mods)], 22)
+		var b_cont := UI.bottone(Lingua.t("Continua la partita (giorno %d, moduli %s)") % [int(sav.get("giorno", 1)), " + ".join(mods)], 22)
 		b_cont.custom_minimum_size = Vector2(360, 52)
 		b_cont.pressed.connect(func():
 			var cfg2: Dictionary = cf.duplicate()
 			cfg2["storia"] = sav.get("storia", [])
 			main.start_game(cfg2))
 		bt.add_child(b_cont)
-	var b_on := UI.bottone("Gioca online", 24)
+	var b_on := UI.bottone(Lingua.t("Gioca online"), 24)
 	b_on.custom_minimum_size = Vector2(360, 52)
 	b_on.pressed.connect(_pannello_online)
 	bt.add_child(b_on)
-	var b_reg := UI.bottone("Regole", 24)
+	var b_reg := UI.bottone(Lingua.t("Regole"), 24)
 	b_reg.custom_minimum_size = Vector2(360, 52)
 	b_reg.pressed.connect(func(): main.show_rules())
 	bt.add_child(b_reg)
@@ -105,7 +112,7 @@ func _costruisci() -> void:
 	messaggio.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	messaggio.custom_minimum_size.x = 520
 	sx.add_child(messaggio)
-	var cred := UI.etichetta("Paleo di Peter Rustemeyer — Hans im Glück. Versione digitale amatoriale per la ludoteca.", 15, Color(0.7, 0.62, 0.52))
+	var cred := UI.etichetta(Lingua.t("Paleo di Peter Rustemeyer — Hans im Glück. Versione digitale amatoriale per la ludoteca."), 15, Color(0.7, 0.62, 0.52))
 	cred.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	cred.custom_minimum_size.x = 520
 	cred.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -126,12 +133,27 @@ func _costruisci() -> void:
 	var v1 := VBoxContainer.new()
 	v1.add_theme_constant_override("separation", 8)
 	p1.add_child(v1)
-	v1.add_child(UI.titolo("Avventura", 38))
+	var intestazione := HBoxContainer.new()
+	v1.add_child(intestazione)
+	var titolo := UI.titolo(Lingua.t("Avventura"), 38)
+	titolo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	intestazione.add_child(titolo)
+	var lingua := OptionButton.new()
+	lingua.name = "Lingua"
+	lingua.custom_minimum_size.x = 190
+	lingua.add_theme_font_override("font", UI.font_lingue())
+	lingua.get_popup().add_theme_font_override("font", UI.font_lingue())
+	for id in Lingua.elenco:
+		lingua.add_item(Lingua.elenco[id])
+		if id == Lingua.codice:
+			lingua.select(lingua.item_count - 1)
+	lingua.item_selected.connect(_cambia_lingua)
+	intestazione.add_child(lingua)
 	var hl := HBoxContainer.new()
 	hl.add_theme_constant_override("separation", 10)
 	v1.add_child(hl)
 	var cb_liv := CheckBox.new()
-	cb_liv.text = "Livello consigliato"
+	cb_liv.text = Lingua.t("Livello consigliato")
 	cb_liv.button_pressed = usa_livello
 	hl.add_child(cb_liv)
 	opt_livello = OptionButton.new()
@@ -155,8 +177,8 @@ func _costruisci() -> void:
 	var v2 := VBoxContainer.new()
 	v2.add_theme_constant_override("separation", 8)
 	p2.add_child(v2)
-	v2.add_child(UI.titolo("La tribù", 38))
-	var nota := UI.etichetta("Ogni giocatore guida un gruppo di umani. Da 1 a 4 gruppi; i compagni IA collaborano con voi. Con un solo gruppo si usa la variante in solitario.", 17, UI.CENERE)
+	v2.add_child(UI.titolo(Lingua.t("La tribù"), 38))
+	var nota := UI.etichetta(Lingua.t("Ogni giocatore guida un gruppo di umani. Da 1 a 4 gruppi; i compagni IA collaborano con voi. Con un solo gruppo si usa la variante in solitario."), 17, UI.CENERE)
 	nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v2.add_child(nota)
 	box_gruppi = VBoxContainer.new()
@@ -166,13 +188,13 @@ func _costruisci() -> void:
 	var hb := HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 10)
 	v2.add_child(hb)
-	var b_add := UI.bottone("+ Gruppo", 18)
+	var b_add := UI.bottone(Lingua.t("+ Gruppo"), 18)
 	b_add.pressed.connect(func():
 		if gruppi.size() < 4:
-			gruppi.append({"nome": ["Ayla", "Oog", "Brun", "Iza"][gruppi.size() % 4], "ia": true})
+			gruppi.append({"nome": [Lingua.t("Ayla"), Lingua.t("Oog"), Lingua.t("Brun"), Lingua.t("Iza")][gruppi.size() % 4], "ia": true})
 			_aggiorna_gruppi())
 	hb.add_child(b_add)
-	var b_rem := UI.bottone("− Gruppo", 18)
+	var b_rem := UI.bottone(Lingua.t("− Gruppo"), 18)
 	b_rem.pressed.connect(func():
 		if gruppi.size() > 1:
 			gruppi.pop_back()
@@ -184,14 +206,14 @@ func _costruisci() -> void:
 	var v3 := VBoxContainer.new()
 	v3.add_theme_constant_override("separation", 6)
 	p3.add_child(v3)
-	v3.add_child(UI.titolo("Varianti", 38))
+	v3.add_child(UI.titolo(Lingua.t("Varianti"), 38))
 	var gv := GridContainer.new()
 	gv.columns = 2
 	v3.add_child(gv)
 	for k in Dati.VARIANTI:
 		var V: Dictionary = Dati.VARIANTI[k]
 		var cb := CheckBox.new()
-		cb.text = "%s (%s)" % [V["nome"], "più facile" if V["facile"] else "più difficile"]
+		cb.text = Lingua.t("%s (%s)") % [V["nome"], Lingua.t("più facile") if V["facile"] else Lingua.t("più difficile")]
 		cb.tooltip_text = V["testo"]
 		cb.button_pressed = varianti.get(k, false)
 		cb.toggled.connect(func(on): varianti[k] = on)
@@ -202,16 +224,16 @@ func _costruisci() -> void:
 	var v4 := HBoxContainer.new()
 	v4.add_theme_constant_override("separation", 16)
 	p4.add_child(v4)
-	v4.add_child(UI.titolo("Tavolo", 38))
+	v4.add_child(UI.titolo(Lingua.t("Tavolo"), 38))
 	var cb3 := CheckBox.new()
-	cb3.text = "Inizia con il tavolo in 3D"
+	cb3.text = Lingua.t("Inizia con il tavolo in 3D")
 	cb3.button_pressed = vista3d
 	cb3.toggled.connect(func(on): vista3d = on)
 	v4.add_child(cb3)
 	var ov := OptionButton.new()
-	ov.add_item("IA veloce", 0)
-	ov.add_item("IA normale", 1)
-	ov.add_item("IA lenta", 2)
+	ov.add_item(Lingua.t("IA veloce"), 0)
+	ov.add_item(Lingua.t("IA normale"), 1)
+	ov.add_item(Lingua.t("IA lenta"), 2)
 	ov.select(0 if ritardo < 0.4 else (1 if ritardo < 1.0 else 2))
 	ov.item_selected.connect(func(i): ritardo = [0.2, 0.7, 1.4][i])
 	v4.add_child(ov)
@@ -225,13 +247,13 @@ func _aggiorna_moduli() -> void:
 	var righe := []
 	for x in mods:
 		var M: Dictionary = Dati.MODULI[x]
-		righe.append("%s — %s (%s): %s" % [x, M["nome"], M["difficolta"], M["storia"]])
+		righe.append(Lingua.t("%s — %s (%s): %s") % [x, M["nome"], M["difficolta"], M["storia"]])
 	lbl_moduli.text = "\n".join(righe)
 	box_moduli.visible = not usa_livello
 	if not usa_livello:
 		for x in Dati.MODULI:
 			var cb := CheckBox.new()
-			cb.text = "%s — %s (%s)" % [x, Dati.MODULI[x]["nome"], Dati.MODULI[x]["difficolta"]]
+			cb.text = Lingua.t("%s — %s (%s)") % [x, Dati.MODULI[x]["nome"], Dati.MODULI[x]["difficolta"]]
 			cb.button_pressed = moduli_liberi.get(x, false)
 			cb.toggled.connect(func(on): moduli_liberi[x] = on; _aggiorna_moduli.call_deferred())
 			box_moduli.add_child(cb)
@@ -254,7 +276,7 @@ func _aggiorna_gruppi() -> void:
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 10)
 		box_gruppi.add_child(h)
-		h.add_child(UI.etichetta("Gruppo %d" % (i + 1), 18, UI.OCRA, true))
+		h.add_child(UI.etichetta(Lingua.t("Gruppo %d") % (i + 1), 18, UI.OCRA, true))
 		var le := LineEdit.new()
 		le.text = gruppi[i]["nome"]
 		le.custom_minimum_size.x = 260
@@ -262,8 +284,8 @@ func _aggiorna_gruppi() -> void:
 		le.text_changed.connect(func(t): gruppi[i]["nome"] = t)
 		h.add_child(le)
 		var ob := OptionButton.new()
-		ob.add_item("Persona", 0)
-		ob.add_item("IA", 1)
+		ob.add_item(Lingua.t("Persona"), 0)
+		ob.add_item(Lingua.t("IA"), 1)
 		ob.select(1 if gruppi[i]["ia"] else 0)
 		ob.item_selected.connect(func(k): gruppi[i]["ia"] = k == 1)
 		h.add_child(ob)
@@ -273,7 +295,7 @@ func _config() -> Dictionary:
 	var gg := []
 	for g in gruppi:
 		var nm: String = String(g["nome"]).strip_edges()
-		gg.append({"nome": nm if nm != "" else "Gruppo", "ia": g["ia"]})
+		gg.append({"nome": nm if nm != "" else Lingua.t("Gruppo"), "ia": g["ia"]})
 	var v := {}
 	for k in varianti:
 		if varianti[k]:
@@ -284,7 +306,7 @@ func _config() -> Dictionary:
 func _inizia() -> void:
 	var cfg := _config()
 	if cfg["moduli"].size() < 1:
-		messaggio.text = "Scegli almeno un modulo (di solito due)."
+		messaggio.text = Lingua.t("Scegli almeno un modulo (di solito due).")
 		return
 	_salva()
 	main.start_game(cfg)
@@ -308,13 +330,13 @@ func _pannello_online() -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	pannello_online.add_child(v)
-	v.add_child(UI.titolo("Gioca online", 46))
-	var spieg := UI.etichetta("Chi crea la stanza sceglie avventura, gruppi (le persone sono i posti per gli amici) e varianti in questo menu, poi crea la stanza e dà il codice. Ognuno gioca il proprio gruppo; i posti rimasti liberi li gioca l'IA.", 18, UI.CENERE)
+	v.add_child(UI.titolo(Lingua.t("Gioca online"), 46))
+	var spieg := UI.etichetta(Lingua.t("Chi crea la stanza sceglie avventura, gruppi (le persone sono i posti per gli amici) e varianti in questo menu, poi crea la stanza e dà il codice. Ognuno gioca il proprio gruppo; i posti rimasti liberi li gioca l'IA."), 18, UI.CENERE)
 	spieg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(spieg)
 	var hn := HBoxContainer.new()
 	v.add_child(hn)
-	hn.add_child(UI.etichetta("Il tuo nome:", 19))
+	hn.add_child(UI.etichetta(Lingua.t("Il tuo nome:"), 19))
 	on_nome = LineEdit.new()
 	on_nome.custom_minimum_size.x = 280
 	var net: Net = main.get_net()
@@ -323,18 +345,18 @@ func _pannello_online() -> void:
 	var hc := HBoxContainer.new()
 	hc.add_theme_constant_override("separation", 10)
 	v.add_child(hc)
-	var b_crea := UI.bottone("Crea una stanza", 20)
+	var b_crea := UI.bottone(Lingua.t("Crea una stanza"), 20)
 	b_crea.pressed.connect(_online_crea)
 	hc.add_child(b_crea)
 	on_code = LineEdit.new()
-	on_code.placeholder_text = "Codice"
+	on_code.placeholder_text = Lingua.t("Codice")
 	on_code.max_length = 4
 	on_code.custom_minimum_size.x = 120
 	hc.add_child(on_code)
-	var b_entra := UI.bottone("Entra", 20)
+	var b_entra := UI.bottone(Lingua.t("Entra"), 20)
 	b_entra.pressed.connect(_online_entra)
 	hc.add_child(b_entra)
-	on_start = UI.bottone("Inizia online", 22)
+	on_start = UI.bottone(Lingua.t("Inizia online"), 22)
 	on_start.visible = main.lobby.get("role", "") == "host"
 	on_start.pressed.connect(_online_avvia)
 	v.add_child(on_start)
@@ -342,7 +364,7 @@ func _pannello_online() -> void:
 	stato.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	stato.name = "Stato"
 	v.add_child(stato)
-	var b_chiudi := UI.bottone("Chiudi", 18)
+	var b_chiudi := UI.bottone(Lingua.t("Chiudi"), 18)
 	b_chiudi.pressed.connect(func():
 		main.lobby = {}
 		fondo.queue_free()
@@ -356,7 +378,7 @@ func _pannello_online() -> void:
 		var vecchia := String(sess.get("room", ""))
 		if vecchia != "":
 			on_code.text = vecchia
-			_di("Eri nella stanza %s: premi Entra per rientrare." % vecchia)
+			_di(Lingua.t("Eri nella stanza %s: premi Entra per rientrare.") % vecchia)
 
 
 func _di(t: String) -> void:
@@ -370,21 +392,21 @@ func _online_crea() -> void:
 	var cfg := _config()
 	var nm := on_nome.text.strip_edges()
 	if nm == "":
-		_di("Scrivi il tuo nome.")
+		_di(Lingua.t("Scrivi il tuo nome."))
 		return
 	var seats := []
 	for i in cfg["giocatori"].size():
 		if not cfg["giocatori"][i]["ia"]:
 			seats.append(i)
 	if seats.is_empty():
-		_di("Imposta almeno un gruppo come Persona: sono i posti della stanza.")
+		_di(Lingua.t("Imposta almeno un gruppo come Persona: sono i posti della stanza."))
 		return
 	_salva()
 	var net: Net = main.get_net()
-	_di("Creo la stanza…")
+	_di(Lingua.t("Creo la stanza…"))
 	var code := await net.create_room(nm, seats)
 	if code == "":
-		_di("Non riesco a creare la stanza.\n%s" % net.last_error)
+		_di(Lingua.t("Non riesco a creare la stanza.\n%s") % net.last_error)
 		return
 	main.lobby = {"role": "host", "code": code, "seat": seats[0]}
 	net.remember_room(code, seats[0])
@@ -398,13 +420,13 @@ func _online_entra() -> void:
 	var code := on_code.text.strip_edges().to_upper()
 	var nm := on_nome.text.strip_edges()
 	if code.length() != 4 or nm == "":
-		_di("Scrivi il tuo nome e il codice di 4 lettere.")
+		_di(Lingua.t("Scrivi il tuo nome e il codice di 4 lettere."))
 		return
 	var net: Net = main.get_net()
-	_di("Entro nella stanza %s…" % code)
+	_di(Lingua.t("Entro nella stanza %s…") % code)
 	var seat := await net.join_room(code, nm)
 	if seat < 0:
-		_di("Stanza %s non trovata, piena, oppure la partita è già iniziata.%s" % [code, ("\n" + net.last_error) if net.last_error != "" else ""])
+		_di(Lingua.t("Stanza %s non trovata, piena, oppure la partita è già iniziata.%s") % [code, ("\n" + net.last_error) if net.last_error != "" else ""])
 		return
 	var room: Dictionary = net.last_room
 	main.lobby = {"role": "host" if room.get("host", "") == net.uid else "guest", "code": code, "seat": seat}
@@ -424,20 +446,20 @@ func _lobby_poll(code: String) -> void:
 		if not is_inside_tree() or main.lobby.get("code", "") != code:
 			return
 		if room.is_empty():
-			_di("La stanza %s non esiste più." % code)
+			_di(Lingua.t("La stanza %s non esiste più.") % code)
 			main.lobby = {}
 			return
 		var seats := Net._as_dict(room.get("seats", {}))
 		var nomi := []
 		for k in seats:
-			nomi.append("%s (gruppo %d)" % [seats[k].get("name", "?"), int(k) + 1])
+			nomi.append(Lingua.t("%s (gruppo %d)") % [seats[k].get("name", "?"), int(k) + 1])
 		if main.lobby["role"] == "host":
-			_di("Stanza [ %s ]: dai il codice ai tuoi amici.\nPresenti: %s.\nQuando ci siete tutti premi Inizia online." % [code, ", ".join(nomi)])
+			_di(Lingua.t("Stanza [ %s ]: dai il codice ai tuoi amici.\nPresenti: %s.\nQuando ci siete tutti premi Inizia online.") % [code, Lingua.t(", ").join(nomi)])
 		else:
 			if room.get("status", "") == "playing" and room.has("game"):
 				_avvia(room["game"], false)
 				return
-			_di("Sei nella stanza [ %s ] (gruppo %d). Presenti: %s.\nAspetta che chi l'ha creata avvii la partita." % [code, int(main.lobby["seat"]) + 1, ", ".join(nomi)])
+			_di(Lingua.t("Sei nella stanza [ %s ] (gruppo %d). Presenti: %s.\nAspetta che chi l'ha creata avvii la partita.") % [code, int(main.lobby["seat"]) + 1, Lingua.t(", ").join(nomi)])
 		await get_tree().create_timer(2.0).timeout
 
 
@@ -446,7 +468,7 @@ func _online_avvia() -> void:
 	var net: Net = main.get_net()
 	var room := await net.room(code)
 	if room.is_empty():
-		_di("La stanza %s non esiste più." % code)
+		_di(Lingua.t("La stanza %s non esiste più.") % code)
 		main.lobby = {}
 		return
 	var seats_db := Net._as_dict(room.get("seats", {}))
@@ -462,7 +484,7 @@ func _online_avvia() -> void:
 	cfg.erase("ritardo_ia")
 	var g := {"cfg": var_to_str(cfg)}
 	if not await net.start_room(code, g):
-		_di("Non riesco ad avviare la partita (%s)." % net.last_error)
+		_di(Lingua.t("Non riesco ad avviare la partita (%s).") % net.last_error)
 		return
 	_avvia(g, false)
 
@@ -476,7 +498,7 @@ func _avvia(g: Dictionary, rientro: bool) -> void:
 		net.set_away(lob["code"], int(lob["seat"]), false)
 	var cfg = str_to_var(str(g.get("cfg", "")))
 	if not (cfg is Dictionary):
-		_di("Configurazione della partita non valida.")
+		_di(Lingua.t("Configurazione della partita non valida."))
 		return
 	var ses := SessioneOnline.new()
 	ses.setup(net, lob["code"], int(lob["seat"]), lob["role"], backlog)

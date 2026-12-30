@@ -43,7 +43,7 @@ func decide(m: Motore, s: int, req: Dictionary):
 	if catchup:
 		catchup = false
 		if view != null:
-			view.online_stato("Sei di nuovo in partita.")
+			view.online_stato(Lingua.t("Sei di nuovo in partita."))
 	if s == seat:
 		var r = await locale.decide(m, s, req)
 		return await _pubblica(s, r)
@@ -69,7 +69,7 @@ func _pubblica(s: int, r) -> int:
 			n += 1
 			return int(ex.get("v", 0))
 		if view != null:
-			view.online_stato("Rete non raggiungibile, riprovo… (%s)" % net.last_error)
+			view.online_stato(Lingua.t("Rete non raggiungibile, riprovo… (%s)") % net.last_error)
 		await get_tree().create_timer(2.0).timeout
 	return int(r)
 
@@ -104,7 +104,7 @@ func _aspetta(m: Motore, s: int, req: Dictionary) -> int:
 					away[s] = true
 					if view != null:
 						view.online_attesa(-1)
-						view.online_stato("%s non risponde: per ora gioca l'IA." % m.giocatori[s]["nome"])
+						view.online_stato(Lingua.t("%s non risponde: per ora gioca l'IA.") % m.giocatori[s]["nome"])
 					return await _pubblica(s, ia.scegli(m, s, req))
 		polls += 1
 		await get_tree().create_timer(1.2).timeout

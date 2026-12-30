@@ -18,16 +18,46 @@ static var font_testo: Font
 static var font_grassetto: Font
 static var font_corsivo: Font
 static var _tex := {}
+static var _lingua_font := ""
+static var _font_sc: FontFile
+
+
+static func font_lingue() -> FontFile:
+	if _font_sc == null:
+		_font_sc = load("res://assets/fonts/NotoSansSC-VF.ttf")
+	return _font_sc
 
 
 static func carica_font() -> void:
-	if font_testo != null:
+	if _lingua_font == Lingua.codice:
 		return
-	font_titolo = load("res://assets/fonts/AmaticSC-Bold.ttf")
+	_lingua_font = Lingua.codice
 	font_logo = load("res://assets/fonts/RubikDirt-Regular.ttf")
-	font_testo = load("res://assets/fonts/AlegreyaSans-Regular.ttf")
-	font_grassetto = load("res://assets/fonts/AlegreyaSans-Bold.ttf")
-	font_corsivo = load("res://assets/fonts/AlegreyaSans-Italic.ttf")
+	if Lingua.codice == "zh_CN":
+		font_titolo = _peso(750)
+		font_testo = _peso(400)
+		font_grassetto = _peso(650)
+		font_corsivo = _peso(500)
+	else:
+		font_titolo = _latino("AmaticSC-Bold")
+		font_testo = _latino("AlegreyaSans-Regular")
+		font_grassetto = _latino("AlegreyaSans-Bold")
+		font_corsivo = _latino("AlegreyaSans-Italic")
+
+
+static func _latino(nome: String) -> FontVariation:
+	var font := FontVariation.new()
+	font.base_font = load("res://assets/fonts/%s.ttf" % nome)
+	# Nomi scelti da altri giocatori, anche nelle partite multilingue.
+	font.fallbacks = [font_lingue()]
+	return font
+
+
+static func _peso(peso: int) -> FontVariation:
+	var font := FontVariation.new()
+	font.base_font = font_lingue()
+	font.variation_opentype = {"weight": peso}
+	return font
 
 
 static func tex(path: String) -> Texture2D:
@@ -37,7 +67,17 @@ static func tex(path: String) -> Texture2D:
 
 
 static func carta_tex(id: int) -> Texture2D:
-	return tex("res://assets/carte/%d.webp" % id)
+	# Un pacchetto locale può sostituire anche solo alcune immagini.
+	var path := "user://locales/%s/carte/%d.webp" % [Lingua.codice, id]
+	if not _tex.has(path):
+		var immagine: Image
+		if FileAccess.file_exists(path):
+			immagine = Image.load_from_file(path)
+		if immagine != null and not immagine.is_empty():
+			_tex[path] = ImageTexture.create_from_image(immagine)
+		else:
+			_tex[path] = tex("res://assets/carte/%d.webp" % id)
+	return _tex[path]
 
 
 static func dorso_tex(n: int) -> Texture2D:

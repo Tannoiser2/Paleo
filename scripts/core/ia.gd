@@ -340,7 +340,7 @@ func _scegli_opzione(m: Motore, posto: int, opz: Array) -> int:
 				var id: int = m.giocatori[posto]["rivelata"]
 				var o: Dictionary = m._opzioni_effettive(id)[voce["o"]]
 				v = valore_opzione(m, posto, o)
-				if String(voce["testo"]).ends_with("(serve aiuto)"):
+				if voce.get("serve_aiuto", false):
 					v -= 1.5
 				if not o["neg"] and int(o["req"].get("W", 0)) > 0:
 					v -= 1.0 * int(o["req"]["W"])
@@ -395,17 +395,16 @@ func _scegli_danno(m: Motore, posto: int, opz: Array) -> int:
 	return best
 
 
-func _scegli_missione(m: Motore, opz: Array, req: Dictionary) -> int:
+func _scegli_missione(_m: Motore, opz: Array, _req: Dictionary) -> int:
 	# la prima opzione non negativa è sempre buona; poi la meno dannosa
-	var id: int = req.get("carta", -1)
 	var best := 0
 	var best_v := -999.0
 	for k in opz.size():
-		var t: String = opz[k]["testo"]
+		var o: Dictionary = opz[k]["azione"]
 		var v := 0.0
-		if t.contains("teschi"):
+		if int(o["teschi"]) > 0 or o["speciali"].has("missionemani"):
 			v = -8.0
-		elif t.contains("pezz"):
+		elif int(o["guadagna"].get("V", 0)) > 0 or o["cond"].has("vittorie5"):
 			v = 10.0
 		else:
 			v = -2.0

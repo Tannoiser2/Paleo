@@ -18,6 +18,7 @@ func get_net() -> Net:
 
 
 func _ready() -> void:
+	Lingua.inizializza()
 	theme = UI.make_theme()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var bg := TextureRect.new()

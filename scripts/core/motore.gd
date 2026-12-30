@@ -74,7 +74,7 @@ func prepara(config: Dictionary) -> void:
 	rng.seed = seme
 	moduli = config.get("moduli", ["A", "B"]).duplicate()
 	varianti = config.get("varianti", {}).duplicate()
-	var gg: Array = config.get("giocatori", [{"nome": "Giocatore 1", "ia": false}])
+	var gg: Array = config.get("giocatori", [{"nome": Lingua.t("Giocatore 1"), "ia": false}])
 	solo = gg.size() == 1
 	con_dadi = false
 	for m in moduli:
@@ -82,7 +82,7 @@ func prepara(config: Dictionary) -> void:
 			con_dadi = true
 	giocatori.clear()
 	for g in gg:
-		giocatori.append({"nome": g.get("nome", "Gruppo"), "ia": g.get("ia", false), "mazzo": [], "gruppo": [],
+		giocatori.append({"nome": g.get("nome", Lingua.t("Gruppo")), "ia": g.get("ia", false), "mazzo": [], "gruppo": [],
 			"danni": {}, "attrezzi": {}, "rivelata": -1, "risolta": true, "dorme": false, "aiuto_chiesto": false,
 			"cacciatori_usati": false, "lanciatore_usato": false, "chiamata_usata": false})
 	for t in Dati.ATTREZZI:
@@ -154,7 +154,7 @@ func prepara(config: Dictionary) -> void:
 		for i in 2:
 			await _dai_umano(p, true)
 	fase = "giorno"
-	_log("Inizia il giorno 1. Moduli: %s." % ", ".join(moduli.map(func(m): return Dati.MODULI[m]["nome"])))
+	_log(Lingua.t("Inizia il giorno 1. Moduli: %s.") % Lingua.t(", ").join(moduli.map(func(m): return Dati.MODULI[m]["nome"])))
 	cambiato.emit()
 
 
@@ -273,7 +273,7 @@ func _fase_giorno() -> void:
 				g["chiamata_usata"] = false
 				g["aspetta"] = false
 				evento.emit("rivela", {"posto": i, "carta": g["rivelata"]})
-				_log("%s scopre «%s»." % [g["nome"], C[g["rivelata"]]["nome"]])
+				_log(Lingua.t("%s scopre «%s».") % [g["nome"], C[g["rivelata"]]["nome"]])
 		cambiato.emit()
 		# carte che vanno messe subito da qualche parte
 		for i in rivelate:
@@ -297,7 +297,7 @@ func _fase_giorno() -> void:
 		for i in svegli:
 			if giocatori[i]["mazzo"].is_empty():
 				if not giocatori[i]["dorme"]:
-					_log("%s non ha più carte e va a dormire." % giocatori[i]["nome"])
+					_log(Lingua.t("%s non ha più carte e va a dormire.") % giocatori[i]["nome"])
 				giocatori[i]["dorme"] = true
 		cambiato.emit()
 
@@ -325,12 +325,12 @@ func _scegli_carta(i: int) -> void:
 	var cima: Array = g["mazzo"].slice(0, quante)
 	var opz := []
 	for k in cima.size():
-		opz.append({"testo": "Carta %d (%s)" % [k + 1, _nome_dorso(cima[k])], "k": "carta", "i": k, "carta": cima[k]})
+		opz.append({"testo": Lingua.t("Carta %d (%s)") % [k + 1, _nome_dorso(cima[k])], "k": "carta", "i": k, "carta": cima[k]})
 	if not fiume.is_empty() and _ha_attrezzo_gruppo(i, "zattera"):
-		opz.append({"testo": "Scopri la prima carta del Grande fiume", "k": "fiume"})
-	opz.append({"testo": "Vai a dormire prima (scarta tutto il mazzo coperto)", "k": "dormi"})
-	var r = await chiedi(i, {"tipo": "scegli_carta", "titolo": "%s: quale luogo esplorate?" % g["nome"],
-		"testo": "Scegli una delle prime carte del tuo mazzo guardando il dorso.", "opzioni": opz, "conferma": true})
+		opz.append({"testo": Lingua.t("Scopri la prima carta del Grande fiume"), "k": "fiume"})
+	opz.append({"testo": Lingua.t("Vai a dormire prima (scarta tutto il mazzo coperto)"), "k": "dormi"})
+	var r = await chiedi(i, {"tipo": "scegli_carta", "titolo": Lingua.t("%s: quale luogo esplorate?") % g["nome"],
+		"testo": Lingua.t("Scegli una delle prime carte del tuo mazzo guardando il dorso."), "opzioni": opz, "conferma": true})
 	var o: Dictionary = opz[int(r)]
 	match o["k"]:
 		"carta":
@@ -344,13 +344,13 @@ func _scegli_carta(i: int) -> void:
 			g["mazzo"].clear()
 			g["rivelata"] = -1
 			g["dorme"] = true
-			_log("%s va a dormire prima." % g["nome"])
+			_log(Lingua.t("%s va a dormire prima.") % g["nome"])
 
 
 func _nome_dorso(id: int) -> String:
-	return {"umano": "umano", "sogno": "sogno", "idea": "idea", "fiume": "fiume", "montagna": "montagna",
-		"bosco": "bosco", "casa": "casa", "rosso": "pericolo", "orme": "orme", "neve": "neve",
-		"missione": "missione", "segreto": "segreto"}.get(C[id]["dorso_tipo"], "?")
+	return {"umano": Lingua.t("umano"), "sogno": Lingua.t("sogno"), "idea": Lingua.t("idea"), "fiume": Lingua.t("fiume"), "montagna": Lingua.t("montagna"),
+		"bosco": Lingua.t("bosco"), "casa": Lingua.t("casa"), "rosso": Lingua.t("pericolo"), "orme": Lingua.t("orme"), "neve": Lingua.t("neve"),
+		"missione": Lingua.t("missione"), "segreto": Lingua.t("segreto")}.get(C[id]["dorso_tipo"], "?")
 
 
 func e_rosso(id: int) -> bool:
@@ -368,7 +368,7 @@ func _sistemazioni_immediate(i: int) -> void:
 		g["gruppo"].append(id)
 		g["rivelata"] = -1
 		g["risolta"] = true
-		_log("«%s» si unisce al gruppo di %s." % [c["nome"], g["nome"]])
+		_log(Lingua.t("«%s» si unisce al gruppo di %s.") % [c["nome"], g["nome"]])
 		cambiato.emit()
 
 
@@ -391,8 +391,8 @@ func _risolvi_carta(i: int) -> void:
 		var opz := []
 		for v in voci:
 			opz.append({"testo": v["testo"], "voce": v})
-		var r = await chiedi(i, {"tipo": "opzione", "titolo": "%s: «%s»" % [g["nome"], c["nome"]],
-			"testo": "Scegli che cosa fare con la carta scoperta.", "opzioni": opz, "carta": id, "conferma": true})
+		var r = await chiedi(i, {"tipo": "opzione", "titolo": Lingua.t("%s: «%s»") % [g["nome"], c["nome"]],
+			"testo": Lingua.t("Scegli che cosa fare con la carta scoperta."), "opzioni": opz, "carta": id, "conferma": true})
 		var v: Dictionary = opz[int(r)]["voce"]
 		var esito_voce := await _esegui_voce(i, id, v)
 		if esito_voce == "fatto":
@@ -431,7 +431,8 @@ func _voci_carta(i: int, id: int, vietate: Dictionary) -> Array:
 		if serve == "no":
 			continue
 		qualcosa_positivo = true
-		voci.append({"k": "azione", "o": k, "chiave": chiave, "testo": descrivi_opzione(o, id) + ("  (serve aiuto)" if serve == "aiuto" else "")})
+		voci.append({"k": "azione", "o": k, "chiave": chiave, "serve_aiuto": serve == "aiuto",
+			"testo": descrivi_opzione(o, id) + (Lingua.t("  (serve aiuto)") if serve == "aiuto" else "")})
 	# azioni negative: vanno scelte fra quelle eseguibili; se nessuna lo è, si esegue il possibile
 	var neg_eseguibili := []
 	for k in neg_possibili:
@@ -439,7 +440,7 @@ func _voci_carta(i: int, id: int, vietate: Dictionary) -> Array:
 			neg_eseguibili.append(k)
 	var neg_da_offrire: Array = neg_eseguibili if not neg_eseguibili.is_empty() else neg_possibili
 	for k in neg_da_offrire:
-		voci.append({"k": "azione", "o": k, "chiave": "o%d" % k, "testo": "[negativa] " + descrivi_opzione(opzioni[k], id)})
+		voci.append({"k": "azione", "o": k, "chiave": "o%d" % k, "neg": true, "testo": Lingua.t("[negativa] ") + descrivi_opzione(opzioni[k], id)})
 	# aiutare una carta (carte con l'azione «aiuta» nel gruppo o nell'attesa)
 	if c["aiuto"]:
 		for ac in _carte_da_aiutare(i):
@@ -447,30 +448,30 @@ func _voci_carta(i: int, id: int, vietate: Dictionary) -> Array:
 			var s := _serve_aiuto(i, oc, ac["carta"])
 			if s != "no":
 				voci.append({"k": "aiuta_carta", "carta": ac["carta"], "o": ac["o"], "chiave": "a%d_%d" % [ac["carta"], ac["o"]],
-					"testo": "Aiuta «%s»: %s" % [C[ac["carta"]]["nome"], descrivi_opzione(oc, ac["carta"])]})
+					"testo": Lingua.t("Aiuta «%s»: %s") % [C[ac["carta"]]["nome"], descrivi_opzione(oc, ac["carta"])]})
 	# azioni aggiuntive delle carte scoperte nel gruppo o nell'attesa (non contano come opzione)
 	for ec in _azioni_aggiuntive(i):
 		var oe: Dictionary = C[ec["carta"]]["opzioni"][ec["o"]]
 		if not vietate.has("e%d_%d" % [ec["carta"], ec["o"]]) and _fattibile(i, [i], oe, ec["carta"], false):
 			voci.append({"k": "extra", "carta": ec["carta"], "o": ec["o"], "chiave": "e%d_%d" % [ec["carta"], ec["o"]],
-				"testo": "Azione aggiuntiva di «%s»: %s" % [C[ec["carta"]]["nome"], descrivi_opzione(oe, ec["carta"])]})
+				"testo": Lingua.t("Azione aggiuntiva di «%s»: %s") % [C[ec["carta"]]["nome"], descrivi_opzione(oe, ec["carta"])]})
 	# talismano contro i pericoli
 	if pericolo and _ha_attrezzo_gruppo(i, "talismano"):
-		voci.append({"k": "talismano", "chiave": "tal", "testo": "Usa il talismano: ignora il pericolo"})
+		voci.append({"k": "talismano", "chiave": "tal", "testo": Lingua.t("Usa il talismano: ignora il pericolo")})
 	if not pericolo:
-		voci.append({"k": "ignora", "chiave": "ign", "testo": "Ignora la carta"})
+		voci.append({"k": "ignora", "chiave": "ign", "testo": Lingua.t("Ignora la carta")})
 	# attendere che gli altri agiscano (per poter usare risorse o aiuti ottenuti dopo)
 	var altri := 0
 	for j in giocatori.size():
 		if j != i and not giocatori[j]["risolta"] and giocatori[j]["rivelata"] >= 0 and not giocatori[j].get("aspetta", false):
 			altri += 1
 	if altri > 0:
-		voci.append({"k": "attendi", "chiave": "att", "testo": "Aspetta: lascia agire prima gli altri"})
+		voci.append({"k": "attendi", "chiave": "att", "testo": Lingua.t("Aspetta: lascia agire prima gli altri")})
 	# radice curativa: azione gratuita prima o dopo
 	if _ha_attrezzo_gruppo(i, "radice") and _danni_gruppo(i) > 0:
-		voci.append({"k": "radice", "chiave": "rad", "testo": "Usa la radice curativa (cura fino a 3), poi scegli ancora"})
+		voci.append({"k": "radice", "chiave": "rad", "testo": Lingua.t("Usa la radice curativa (cura fino a 3), poi scegli ancora")})
 	if voci.is_empty():
-		voci.append({"k": "ignora", "chiave": "ign", "testo": "Scarta la carta (nessuna azione possibile)"})
+		voci.append({"k": "ignora", "chiave": "ign", "testo": Lingua.t("Scarta la carta (nessuna azione possibile)")})
 	return voci
 
 
@@ -563,14 +564,14 @@ func _attrezzi_totali(posti: Array) -> Dictionary:
 func _ha_carta_titolo(posti: Array, titolo: String) -> bool:
 	for p in posti:
 		for id in giocatori[p]["gruppo"]:
-			if C[id]["nome"] == titolo:
+			if C[id]["chiave"] == titolo:
 				return true
 	return false
 
 
 func _nel_cimitero(titolo: String) -> bool:
 	for id in cimitero:
-		if C[id]["nome"] == titolo:
+		if C[id]["chiave"] == titolo:
 			return true
 	return false
 
@@ -799,17 +800,17 @@ func _esegui_voce(i: int, id: int, v: Dictionary) -> String:
 	var g: Dictionary = giocatori[i]
 	match v["k"]:
 		"attendi":
-			_log("%s aspetta." % g["nome"])
+			_log(Lingua.t("%s aspetta.") % g["nome"])
 			g["aspetta"] = true
 			return "attendi"
 		"ignora":
 			_scarta_rivelata(i, false)
-			_log("%s ignora «%s»." % [g["nome"], C[id]["nome"]])
+			_log(Lingua.t("%s ignora «%s».") % [g["nome"], C[id]["nome"]])
 			return "fatto"
 		"talismano":
 			_togli_attrezzo(i, "talismano")
 			_scarta_rivelata(i, false)
-			_log("%s usa il talismano e ignora «%s»." % [g["nome"], C[id]["nome"]])
+			_log(Lingua.t("%s usa il talismano e ignora «%s».") % [g["nome"], C[id]["nome"]])
 			return "fatto"
 		"radice":
 			_togli_attrezzo(i, "radice")
@@ -885,7 +886,7 @@ func _esegui_opzione(i: int, id: int, o: Dictionary, per_aiuto: bool) -> bool:
 			var scelti: Array = await _scegli_aiutanti(i, posti, candidati, o, id)
 			posti.append_array(scelti)
 	if not _fattibile(i, posti, o, id, false) and not (solo and not g["chiamata_usata"]):
-		_log("«%s»: non ci sono abbastanza abilità o risorse." % C[id]["nome"])
+		_log(Lingua.t("«%s»: non ci sono abbastanza abilità o risorse.") % C[id]["nome"])
 		return false
 	# dadi
 	var extra := {}
@@ -898,13 +899,13 @@ func _esegui_opzione(i: int, id: int, o: Dictionary, per_aiuto: bool) -> bool:
 			for s in f:
 				extra[s] = extra.get(s, 0) + int(f[s])
 		evento.emit("dadi", {"facce": facce})
-		_log("Dadi: %s." % _descrivi_dadi(facce))
+		_log(Lingua.t("Dadi: %s.") % _descrivi_dadi(facce))
 	# variante solitario: chiedere aiuto (dadi a favore)
 	var bonus := {}
 	if solo and not g["chiamata_usata"] and not _fattibile(i, posti, o, id, true, extra):
-		var r = await chiedi(i, {"tipo": "chiama_aiuto", "titolo": "Chiedere aiuto?",
-			"testo": "Da solo non basta. Puoi scartare carte per tirare dadi che si sommano alle tue abilità.",
-			"opzioni": [{"testo": "No"}, {"testo": "Scarta 2 carte e tira 1 dado"}, {"testo": "Scarta 4 carte e tira 2 dadi"}]})
+		var r = await chiedi(i, {"tipo": "chiama_aiuto", "titolo": Lingua.t("Chiedere aiuto?"),
+			"testo": Lingua.t("Da solo non basta. Puoi scartare carte per tirare dadi che si sommano alle tue abilità."),
+			"opzioni": [{"testo": Lingua.t("No")}, {"testo": Lingua.t("Scarta 2 carte e tira 1 dado")}, {"testo": Lingua.t("Scarta 4 carte e tira 2 dadi")}]})
 		var nn: int = int(r)
 		if nn > 0 and g["mazzo"].size() >= nn * 2 + int(o["carte"]):
 			g["chiamata_usata"] = true
@@ -916,20 +917,20 @@ func _esegui_opzione(i: int, id: int, o: Dictionary, per_aiuto: bool) -> bool:
 				for s in f:
 					bonus[s] = bonus.get(s, 0) - int(f[s])
 			evento.emit("dadi", {"facce": facce2})
-			_log("Aiuto: %s." % _descrivi_dadi(facce2))
+			_log(Lingua.t("Aiuto: %s.") % _descrivi_dadi(facce2))
 	var extra_tot := extra.duplicate()
 	for s in bonus:
 		extra_tot[s] = extra_tot.get(s, 0) + bonus[s]
 	if not _fattibile(i, posti, o, id, true, extra_tot):
 		# il talismano può salvare anche dopo i dadi
 		if C[id]["tipo"] == "P" and _ha_attrezzo_gruppo(i, "talismano") and giocatori[i]["rivelata"] == id:
-			var r2 = await chiedi(i, {"tipo": "talismano", "titolo": "I dadi non bastano", "testo": "Vuoi usare il talismano per ignorare il pericolo?",
-				"opzioni": [{"testo": "Usa il talismano"}, {"testo": "No, scelgo un'altra azione"}]})
+			var r2 = await chiedi(i, {"tipo": "talismano", "titolo": Lingua.t("I dadi non bastano"), "testo": Lingua.t("Vuoi usare il talismano per ignorare il pericolo?"),
+				"opzioni": [{"testo": Lingua.t("Usa il talismano")}, {"testo": Lingua.t("No, scelgo un'altra azione")}]})
 			if int(r2) == 0:
 				_togli_attrezzo(i, "talismano")
 				_scarta_rivelata(i, false)
 				return true
-		_log("I dadi alzano troppo i requisiti: l'azione non riesce.")
+		_log(Lingua.t("I dadi alzano troppo i requisiti: l'azione non riesce."))
 		for p in posti.slice(1):
 			_aiutante_usato(p)
 		return false
@@ -978,11 +979,11 @@ func _esegui_opzione(i: int, id: int, o: Dictionary, per_aiuto: bool) -> bool:
 	if o.get("speciali", []).has("distruggiahab"):
 		for p in posti:
 			for c2 in giocatori[p]["gruppo"]:
-				if C[c2]["nome"] == "Ahab":
+				if C[c2]["chiave"] == "Ahab":
 					giocatori[p]["gruppo"].erase(c2)
 					cimitero.append(c2)
 					break
-	_log("%s: %s." % [giocatori[i]["nome"], descrivi_opzione(o, id)])
+	_log(Lingua.t("%s: %s.") % [giocatori[i]["nome"], descrivi_opzione(o, id)])
 	# bottino
 	await _bottino(i, posti, o, id, rs["cacciatori"])
 	await _speciali(i, posti, o, id)
@@ -1008,20 +1009,20 @@ func _scegli_aiutanti(i: int, posti: Array, candidati: Array, o: Dictionary, id:
 		for j in candidati:
 			if not scelti.has(j):
 				var ab := abilita_permanenti([j])
-				opz.append({"testo": "%s aiuta (Forza %d, Percezione %d, Destrezza %d)" % [giocatori[j]["nome"], ab["F"], ab["P"], ab["D"]], "posto": j})
+				opz.append({"testo": Lingua.t("%s aiuta (Forza %d, Percezione %d, Destrezza %d)") % [giocatori[j]["nome"], ab["F"], ab["P"], ab["D"]], "posto": j})
 		if opz.is_empty():
 			break
-		opz.append({"testo": "Nessun altro aiuto", "posto": -1})
-		var r = await chiedi(i, {"tipo": "aiutanti", "titolo": "Serve aiuto per «%s»" % C[id]["nome"],
-			"testo": "Chi aiuta? Chi aiuta usa l'opzione «aiutare» della propria carta.", "opzioni": opz, "conferma": true})
+		opz.append({"testo": Lingua.t("Nessun altro aiuto"), "posto": -1})
+		var r = await chiedi(i, {"tipo": "aiutanti", "titolo": Lingua.t("Serve aiuto per «%s»") % C[id]["nome"],
+			"testo": Lingua.t("Chi aiuta? Chi aiuta usa l'opzione «aiutare» della propria carta."), "opzioni": opz, "conferma": true})
 		var p: int = opz[int(r)]["posto"]
 		if p < 0:
 			break
 		# chi aiuta usa la propria carta: se è una persona, deve essere d'accordo
 		if not giocatori[p]["ia"] and p != i:
-			var ok = await chiedi(p, {"tipo": "consenso", "titolo": "%s chiede il tuo aiuto" % giocatori[i]["nome"],
-				"testo": "Per «%s» (%s). Aiutando usi l'opzione «aiutare» della tua carta «%s»." % [C[id]["nome"], descrivi_opzione(o, id), C[giocatori[p]["rivelata"]]["nome"]],
-				"opzioni": [{"testo": "Sì, aiuto"}, {"testo": "No"}], "conferma": true})
+			var ok = await chiedi(p, {"tipo": "consenso", "titolo": Lingua.t("%s chiede il tuo aiuto") % giocatori[i]["nome"],
+				"testo": Lingua.t("Per «%s» (%s). Aiutando usi l'opzione «aiutare» della tua carta «%s».") % [C[id]["nome"], descrivi_opzione(o, id), C[giocatori[p]["rivelata"]]["nome"]],
+				"opzioni": [{"testo": Lingua.t("Sì, aiuto")}, {"testo": Lingua.t("Rifiuta")}], "conferma": true})
 			if int(ok) != 0:
 				candidati.erase(p)
 				continue
@@ -1032,7 +1033,7 @@ func _scegli_aiutanti(i: int, posti: Array, candidati: Array, o: Dictionary, id:
 func _aiutante_usato(p: int) -> void:
 	var g: Dictionary = giocatori[p]
 	if g["rivelata"] >= 0 and not g["risolta"]:
-		_log("%s aiuta con «%s»." % [g["nome"], C[g["rivelata"]]["nome"]])
+		_log(Lingua.t("%s aiuta con «%s».") % [g["nome"], C[g["rivelata"]]["nome"]])
 		_scarta_rivelata(p, false)
 		g["risolta"] = true
 
@@ -1078,10 +1079,10 @@ func _paga_risorse(i: int, paga: Dictionary) -> void:
 		var opz := []
 		for r in risorse:
 			if risorse[r] > 0:
-				opz.append({"testo": "Dai 1 %s (ne avete %d)" % [Dati.RISORSE[r].to_lower(), risorse[r]], "r": r})
+				opz.append({"testo": Lingua.t("Dai 1 %s (ne avete %d)") % [Dati.RISORSE[r].to_lower(), risorse[r]], "r": r})
 		if opz.is_empty():
 			break
-		var x = await chiedi(i, {"tipo": "risorsa", "titolo": "Quale risorsa date?", "testo": "Ancora %d da dare." % (n_any - k), "opzioni": opz})
+		var x = await chiedi(i, {"tipo": "risorsa", "titolo": Lingua.t("Quale risorsa date?"), "testo": Lingua.t("Ancora %d da dare.") % (n_any - k), "opzioni": opz})
 		risorse[opz[int(x)]["r"]] -= 1
 
 
@@ -1090,7 +1091,7 @@ func _descrivi_dadi(facce: Array) -> String:
 	for f in facce:
 		for s in f:
 			t.append("%d %s" % [f[s], Dati.ABILITA[s]])
-	return ", ".join(t)
+	return Lingua.t(", ").join(t)
 
 
 ## Scarta n carte dalla cima del mazzo di i (coperte). Le rosse fanno 1 danno ciascuna.
@@ -1105,9 +1106,9 @@ func _scarta_dal_mazzo(i: int, n: int, posti: Array) -> void:
 		if e_rosso(id):
 			rosse += 1
 	if rosse > 0:
-		_log("Fra le carte scartate ce n'erano %d con il dorso rosso." % rosse)
+		_log(Lingua.t("Fra le carte scartate ce n'erano %d con il dorso rosso.") % rosse)
 		for k in rosse:
-			await _subisci_danno(posti, 1, "carta rossa scartata")
+			await _subisci_danno(posti, 1, Lingua.t("carta rossa scartata"))
 	cambiato.emit()
 
 
@@ -1118,14 +1119,14 @@ func _bottino(i: int, posti: Array, o: Dictionary, id: int, cacciatori: bool) ->
 		if r == "cibo" and cacciatori:
 			n = max(0, n - 2)
 		if n > 0:
-			await _guadagna_risorsa(i, r, n, C[id]["nome"])
+			await _guadagna_risorsa(i, r, n, C[id]["chiave"])
 	for t in o["attrezzi"]:
 		for k in int(o["attrezzi"][t]):
-			await _guadagna_attrezzo(i, posti, t, C[id]["nome"])
+			await _guadagna_attrezzo(i, posti, t, C[id]["chiave"])
 	for k in int(gu.get("U", 0)):
 		var chi_u := i
 		if posti.size() > 1:
-			chi_u = await _chi_riceve(i, posti, "un nuovo umano")
+			chi_u = await _chi_riceve(i, posti, Lingua.t("un nuovo umano"))
 		await _dai_umano(chi_u, false)
 	for k in int(gu.get("S", 0)):
 		_dai_sogno(i)
@@ -1147,7 +1148,7 @@ func _chi_riceve(i: int, posti: Array, cosa: String) -> int:
 	var opz := []
 	for p in posti:
 		opz.append({"testo": giocatori[p]["nome"], "posto": p})
-	var r = await chiedi(i, {"tipo": "destinatario", "titolo": "Chi riceve %s?" % cosa, "testo": "Potete dividere il bottino fra chi ha partecipato.", "opzioni": opz})
+	var r = await chiedi(i, {"tipo": "destinatario", "titolo": Lingua.t("Chi riceve %s?") % cosa, "testo": Lingua.t("Potete dividere il bottino fra chi ha partecipato."), "opzioni": opz})
 	return opz[int(r)]["posto"]
 
 
@@ -1156,8 +1157,8 @@ func _guadagna_risorsa(i: int, r: String, n: int, fonte: String) -> void:
 		# deposito su una carta desiderio/guarigione
 		var dep := _deposito_possibile(r, fonte)
 		if dep >= 0:
-			var x = await chiedi(i, {"tipo": "deposito", "titolo": "Mettere %s su «%s»?" % [Dati.RISORSE[r].to_lower(), C[dep]["nome"]],
-				"testo": "La carta permette di conservarlo lì per la sua azione.", "opzioni": [{"testo": "Sì, sulla carta"}, {"testo": "No, nel campo"}]})
+			var x = await chiedi(i, {"tipo": "deposito", "titolo": Lingua.t("Mettere %s su «%s»?") % [Dati.RISORSE[r].to_lower(), C[dep]["nome"]],
+				"testo": Lingua.t("La carta permette di conservarlo lì per la sua azione."), "opzioni": [{"testo": Lingua.t("Sì, sulla carta")}, {"testo": Lingua.t("No, nel campo")}]})
 			if int(x) == 0:
 				depositi[dep] = depositi.get(dep, {})
 				depositi[dep][r] = int(depositi[dep].get(r, 0)) + 1
@@ -1166,7 +1167,7 @@ func _guadagna_risorsa(i: int, r: String, n: int, fonte: String) -> void:
 				continue
 		var tot_in_gioco: int = risorse[r]
 		if tot_in_gioco >= int(Dati.SCORTA_RISORSE[r]):
-			_log("La scorta di %s è finita." % Dati.RISORSE[r].to_lower())
+			_log(Lingua.t("La scorta di %s è finita.") % Dati.RISORSE[r].to_lower())
 			break
 		risorse[r] += 1
 	evento.emit("risorse", {"r": r, "n": n})
@@ -1178,12 +1179,12 @@ func _guadagna_attrezzo(i: int, posti: Array, t: String, fonte: String) -> void:
 		banco_attrezzi[t] -= 1
 		scorta_attrezzi[t] = scorta_attrezzi.get(t, 0) + 1
 	if scorta_attrezzi.get(t, 0) <= 0:
-		_log("Non ci sono più segnalini «%s»." % Dati.nome_attrezzo(t))
+		_log(Lingua.t("Non ci sono più segnalini «%s».") % Dati.nome_attrezzo(t))
 		return
 	var dep := _deposito_possibile(t, fonte)
 	if dep >= 0:
-		var x = await chiedi(i, {"tipo": "deposito", "titolo": "Mettere «%s» su «%s»?" % [Dati.nome_attrezzo(t), C[dep]["nome"]],
-			"testo": "La carta permette di conservarlo lì per la sua azione.", "opzioni": [{"testo": "Sì, sulla carta"}, {"testo": "No, al gruppo"}]})
+		var x = await chiedi(i, {"tipo": "deposito", "titolo": Lingua.t("Mettere «%s» su «%s»?") % [Dati.nome_attrezzo(t), C[dep]["nome"]],
+			"testo": Lingua.t("La carta permette di conservarlo lì per la sua azione."), "opzioni": [{"testo": Lingua.t("Sì, sulla carta")}, {"testo": Lingua.t("No, al gruppo")}]})
 		if int(x) == 0:
 			scorta_attrezzi[t] -= 1
 			depositi[dep] = depositi.get(dep, {})
@@ -1191,7 +1192,7 @@ func _guadagna_attrezzo(i: int, posti: Array, t: String, fonte: String) -> void:
 			return
 	var p := i
 	if posti.size() > 1:
-		p = await _chi_riceve(i, posti, "«%s»" % Dati.nome_attrezzo(t))
+		p = await _chi_riceve(i, posti, Lingua.t("«%s»") % Dati.nome_attrezzo(t))
 	scorta_attrezzi[t] -= 1
 	giocatori[p]["attrezzi"][t] = int(giocatori[p]["attrezzi"].get(t, 0)) + 1
 	evento.emit("attrezzo", {"posto": p, "attrezzo": t})
@@ -1233,13 +1234,13 @@ func _deposito_completo(id: int) -> bool:
 
 func _dai_umano(p: int, iniziale: bool) -> void:
 	if mazzo_umani.is_empty():
-		_log("Non ci sono più umani da reclutare.")
+		_log(Lingua.t("Non ci sono più umani da reclutare."))
 		return
 	var id: int = mazzo_umani.pop_front()
 	if varianti.get("grande_tribu", false) and not mazzo_umani.is_empty():
 		var id2: int = mazzo_umani.pop_front()
 		var opz := [{"testo": _descrivi_umano(id), "id": id}, {"testo": _descrivi_umano(id2), "id": id2}]
-		var r = await chiedi(p, {"tipo": "umano", "titolo": "Grande tribù: chi si unisce?", "testo": "L'altro torna sotto il mazzo.", "opzioni": opz, "conferma": true})
+		var r = await chiedi(p, {"tipo": "umano", "titolo": Lingua.t("Grande tribù: chi si unisce?"), "testo": Lingua.t("L'altro torna sotto il mazzo."), "opzioni": opz, "conferma": true})
 		var scelto: int = opz[int(r)]["id"]
 		var altro: int = id2 if scelto == id else id
 		mazzo_umani.append(altro)
@@ -1253,7 +1254,7 @@ func _dai_umano(p: int, iniziale: bool) -> void:
 	if varianti.get("debolezza", false):
 		g["danni"][id] = 1
 	if not iniziale:
-		_log("%s accoglie un nuovo umano: %s." % [g["nome"], C[id]["nome"]])
+		_log(Lingua.t("%s accoglie un nuovo umano: %s.") % [g["nome"], C[id]["nome"]])
 		evento.emit("umano", {"posto": p, "carta": id})
 	cambiato.emit()
 
@@ -1261,38 +1262,38 @@ func _dai_umano(p: int, iniziale: bool) -> void:
 func _descrivi_umano(id: int) -> String:
 	var c: Dictionary = C[id]
 	var ab: Array = c["abilita"].map(func(s): return Dati.ABILITA[s])
-	var t := "%s — %s, %d %s" % [c["nome"], ", ".join(ab) if not ab.is_empty() else "nessuna abilità", c["vita"], "cuore" if c["vita"] == 1 else "cuori"]
+	var t := Lingua.t("%s — %s, vita: %d") % [c["nome"], Lingua.t(", ").join(ab) if not ab.is_empty() else Lingua.t("nessuna abilità"), c["vita"]]
 	if c["attrezzo"] != "":
-		t += ", porta: " + Dati.nome_attrezzo(c["attrezzo"])
+		t += Lingua.t(", porta: ") + Dati.nome_attrezzo(c["attrezzo"])
 	return t
 
 
 func _dai_sogno(p: int) -> void:
 	if mazzo_sogni.is_empty():
-		_log("Non ci sono più sogni.")
+		_log(Lingua.t("Non ci sono più sogni."))
 		return
 	var id: int = mazzo_sogni.pop_front()
 	giocatori[p]["mazzo"].push_front(id)
-	_log("%s riceve un sogno (in cima al proprio mazzo)." % giocatori[p]["nome"])
+	_log(Lingua.t("%s riceve un sogno (in cima al proprio mazzo).") % giocatori[p]["nome"])
 	evento.emit("sogno", {"posto": p})
 
 
 func _nuova_idea_scelta(p: int) -> void:
 	if mazzo_idee.is_empty():
-		_log("Non ci sono più idee.")
+		_log(Lingua.t("Non ci sono più idee."))
 		return
 	var id: int = mazzo_idee.pop_front()
 	if banco.size() >= MAX_IDEE:
 		var opz := []
 		for b in banco:
-			opz.append({"testo": "Elimina «%s»" % C[b]["nome"], "id": b})
-		var r = await chiedi(p, {"tipo": "idea_piena", "titolo": "Il banco di lavoro è pieno", "testo": "Nuova idea: «%s». Quale idea finisce nel cimitero?" % C[id]["nome"], "opzioni": opz, "conferma": true})
+			opz.append({"testo": Lingua.t("Elimina «%s»") % C[b]["nome"], "id": b})
+		var r = await chiedi(p, {"tipo": "idea_piena", "titolo": Lingua.t("Il banco di lavoro è pieno"), "testo": Lingua.t("Nuova idea: «%s». Quale idea finisce nel cimitero?") % C[id]["nome"], "opzioni": opz, "conferma": true})
 		var via: int = opz[int(r)]["id"]
 		banco.erase(via)
 		cimitero.append(via)
 	banco.append(id)
 	_rifornisci_banco(id)
-	_log("Nuova idea nel banco di lavoro: «%s»." % C[id]["nome"])
+	_log(Lingua.t("Nuova idea nel banco di lavoro: «%s».") % C[id]["nome"])
 	evento.emit("idea", {"carta": id})
 
 
@@ -1309,7 +1310,7 @@ func _idee_costruibili(posti: Array) -> Array:
 	var out := []
 	for b in Dati.IDEE_BASE:
 		if banco_attrezzi.get(b["attrezzo"], 0) > 0 and _puo_pagare(b["paga"]):
-			out.append({"base": b, "testo": "%s (%s)" % [b["nome"], _testo_paga(b["paga"])]})
+			out.append({"base": b, "testo": Lingua.t("%s (%s)") % [b["nome"], _testo_paga(b["paga"])]})
 	for id in banco:
 		var o: Dictionary = C[id]["opzioni"][0]
 		var ok := true
@@ -1327,7 +1328,7 @@ func _idee_costruibili(posti: Array) -> Array:
 		var req := {"F": int(o["req"].get("F", 0)), "P": int(o["req"].get("P", 0)), "D": int(o["req"].get("D", 0))}
 		if not risolvi_requisiti(posti, req, o["paga_attrezzi"])["ok"]:
 			continue
-		out.append({"carta": id, "testo": "%s (%s)" % [C[id]["nome"], descrivi_opzione(o, id)]})
+		out.append({"carta": id, "testo": Lingua.t("%s (%s)") % [C[id]["nome"], descrivi_opzione(o, id)]})
 	return out
 
 
@@ -1342,7 +1343,7 @@ func _testo_paga(paga: Dictionary) -> String:
 	var t := []
 	for r in paga:
 		t.append("%d %s" % [paga[r], Dati.RISORSE.get(r, r).to_lower()])
-	return ", ".join(t)
+	return Lingua.t(", ").join(t)
 
 
 func _costruisci(i: int, posti: Array, n: int) -> void:
@@ -1352,9 +1353,9 @@ func _costruisci(i: int, posti: Array, n: int) -> void:
 			break
 		var opz := []
 		for x in possibili:
-			opz.append({"testo": "Costruisci: " + x["testo"], "x": x})
-		opz.append({"testo": "Basta così", "x": {}})
-		var r = await chiedi(i, {"tipo": "costruisci", "titolo": "Costruire (%d di %d)" % [k + 1, n], "testo": "Scegli un'idea del banco di lavoro.", "opzioni": opz, "conferma": true})
+			opz.append({"testo": Lingua.t("Costruisci: ") + x["testo"], "x": x})
+		opz.append({"testo": Lingua.t("Basta così"), "x": {}})
+		var r = await chiedi(i, {"tipo": "costruisci", "titolo": Lingua.t("Costruire (%d di %d)") % [k + 1, n], "testo": Lingua.t("Scegli un'idea del banco di lavoro."), "opzioni": opz, "conferma": true})
 		var x: Dictionary = opz[int(r)]["x"]
 		if x.is_empty():
 			break
@@ -1363,9 +1364,9 @@ func _costruisci(i: int, posti: Array, n: int) -> void:
 			for rr in b["paga"]:
 				risorse[rr] -= int(b["paga"][rr])
 			banco_attrezzi[b["attrezzo"]] -= 1
-			var p := i if posti.size() == 1 else await _chi_riceve(i, posti, "«%s»" % b["nome"])
+			var p := i if posti.size() == 1 else await _chi_riceve(i, posti, Lingua.t("«%s»") % b["nome"])
 			giocatori[p]["attrezzi"][b["attrezzo"]] = int(giocatori[p]["attrezzi"].get(b["attrezzo"], 0)) + 1
-			_log("%s costruisce: %s." % [giocatori[i]["nome"], b["nome"]])
+			_log(Lingua.t("%s costruisce: %s.") % [giocatori[i]["nome"], b["nome"]])
 			evento.emit("attrezzo", {"posto": p, "attrezzo": b["attrezzo"]})
 		else:
 			var id: int = x["carta"]
@@ -1381,10 +1382,10 @@ func _costruisci(i: int, posti: Array, n: int) -> void:
 					var da := _chi_ha_attrezzo(posti, t)
 					if da >= 0:
 						_togli_attrezzo(da, t)
-			_log("%s costruisce: %s." % [giocatori[i]["nome"], C[id]["nome"]])
+			_log(Lingua.t("%s costruisce: %s.") % [giocatori[i]["nome"], C[id]["nome"]])
 			for t in o["attrezzi"]:
 				banco_attrezzi[t] -= 1
-				var p := i if posti.size() == 1 else await _chi_riceve(i, posti, "«%s»" % Dati.nome_attrezzo(t))
+				var p := i if posti.size() == 1 else await _chi_riceve(i, posti, Lingua.t("«%s»") % Dati.nome_attrezzo(t))
 				giocatori[p]["attrezzi"][t] = int(giocatori[p]["attrezzi"].get(t, 0)) + 1
 				evento.emit("attrezzo", {"posto": p, "attrezzo": t})
 			if o["distruggi"]:
@@ -1416,7 +1417,7 @@ func _subisci_danno(posti: Array, n: int, fonte: String) -> void:
 		for t in ["vestiti", "pelle"]:
 			if int(g["attrezzi"].get(t, 0)) > 0:
 				var para: int = int(Dati.ATTREZZI[t]["para"])
-				opz.append({"testo": "Para con %s di %s (fino a %d danni)" % [Dati.nome_attrezzo(t).to_lower(), g["nome"], para], "k": "para", "posto": p, "t": t})
+				opz.append({"testo": Lingua.t("Para con %s di %s (fino a %d danni)") % [Dati.nome_attrezzo(t).to_lower(), g["nome"], para], "k": "para", "posto": p, "t": t})
 	var bersagli := _bersagli_danno(posti)
 	for b in bersagli:
 		opz.append(b)
@@ -1424,13 +1425,13 @@ func _subisci_danno(posti: Array, n: int, fonte: String) -> void:
 		return
 	var resto := n
 	while resto > 0:
-		var r = await chiedi(chi, {"tipo": "danno", "n": resto, "titolo": "%d danno da «%s»" % [resto, fonte],
-			"testo": "Il danno di una sola fonte va su un solo umano. Puoi pararlo con pelle o vestiti.", "opzioni": opz, "conferma": true})
+		var r = await chiedi(chi, {"tipo": "danno", "n": resto, "titolo": Lingua.t("%d danno da «%s»") % [resto, fonte],
+			"testo": Lingua.t("Il danno di una sola fonte va su un solo umano. Puoi pararlo con pelle o vestiti."), "opzioni": opz, "conferma": true})
 		var o: Dictionary = opz[int(r)]
 		if o["k"] == "para":
 			_togli_attrezzo(o["posto"], o["t"])
 			resto -= int(Dati.ATTREZZI[o["t"]]["para"])
-			_log("%s para il danno con %s." % [giocatori[o["posto"]]["nome"], Dati.nome_attrezzo(o["t"]).to_lower()])
+			_log(Lingua.t("%s para il danno con %s.") % [giocatori[o["posto"]]["nome"], Dati.nome_attrezzo(o["t"]).to_lower()])
 			opz = opz.filter(func(x): return not (x["k"] == "para" and x["posto"] == o["posto"] and x["t"] == o["t"] and int(giocatori[o["posto"]]["attrezzi"].get(o["t"], 0)) <= 0))
 			continue
 		_ferisci(o["posto"], o["carta"], resto)
@@ -1446,7 +1447,7 @@ func _bersagli_danno(posti: Array) -> Array:
 			var c: Dictionary = C[id]
 			if c["tipo"] == "U" or (c["tipo"] == "G" and c["vita"] > 0):
 				var d: int = int(g["danni"].get(id, 0))
-				out.append({"testo": "%s di %s (%d/%d cuori feriti)" % [c["nome"], g["nome"], d, c["vita"]], "k": "umano", "posto": p, "carta": id})
+				out.append({"testo": Lingua.t("%s di %s (%d/%d cuori feriti)") % [c["nome"], g["nome"], d, c["vita"]], "k": "umano", "posto": p, "carta": id})
 	return out
 
 
@@ -1460,19 +1461,19 @@ func _ferisci(p: int, id: int, n: int) -> void:
 		g["gruppo"].erase(id)
 		cimitero.append(id)
 		if c["tipo"] == "U":
-			_log("%s di %s muore." % [c["nome"], g["nome"]])
+			_log(Lingua.t("%s di %s muore.") % [c["nome"], g["nome"]])
 			_aggiungi_teschi(1)
 			_controlla_gruppo_vuoto(p)
 		else:
-			_log("«%s» è distrutto." % c["nome"])
+			_log(Lingua.t("«%s» è distrutto.") % c["nome"])
 	else:
 		g["danni"][id] = d
-		_log("%s di %s subisce %d danno." % [c["nome"], g["nome"], n])
+		_log(Lingua.t("%s di %s subisce %d danno.") % [c["nome"], g["nome"], n])
 
 
 func _controlla_gruppo_vuoto(p: int) -> void:
 	if numero_umani(p) == 0 and esito == "":
-		_log("L'ultimo umano di %s è morto: arriva subito un nuovo umano." % giocatori[p]["nome"])
+		_log(Lingua.t("L'ultimo umano di %s è morto: arriva subito un nuovo umano.") % giocatori[p]["nome"])
 		await _dai_umano(p, false)
 
 
@@ -1484,11 +1485,11 @@ func _cura(posti: Array, n: int) -> void:
 			var g: Dictionary = giocatori[p]
 			for id in g["danni"]:
 				if int(g["danni"][id]) > 0:
-					opz.append({"testo": "Cura %s di %s (%d danni)" % [C[id]["nome"], g["nome"], g["danni"][id]], "posto": p, "carta": id})
+					opz.append({"testo": Lingua.t("Cura %s di %s (%d danni)") % [C[id]["nome"], g["nome"], g["danni"][id]], "posto": p, "carta": id})
 		if opz.is_empty():
 			return
-		opz.append({"testo": "Basta così", "posto": -1})
-		var r = await chiedi(posti[0], {"tipo": "cura", "titolo": "Cura (ancora %d)" % resto, "testo": "Togli un danno a un umano.", "opzioni": opz})
+		opz.append({"testo": Lingua.t("Basta così"), "posto": -1})
+		var r = await chiedi(posti[0], {"tipo": "cura", "titolo": Lingua.t("Cura (ancora %d)") % resto, "testo": Lingua.t("Togli un danno a un umano."), "opzioni": opz})
 		var o: Dictionary = opz[int(r)]
 		if o["posto"] < 0:
 			return
@@ -1503,7 +1504,7 @@ func _cura(posti: Array, n: int) -> void:
 
 func _aggiungi_teschi(n: int) -> void:
 	teschi = min(5, teschi + n)
-	_log("Teschi: %d di 5." % teschi)
+	_log(Lingua.t("Teschi: %d di 5.") % teschi)
 	evento.emit("teschio", {"n": teschi})
 	_controlla_fine()
 
@@ -1511,19 +1512,19 @@ func _aggiungi_teschi(n: int) -> void:
 func _togli_teschio() -> void:
 	if teschi > 0:
 		teschi -= 1
-		_log("Un teschio viene tolto: %d di 5." % teschi)
+		_log(Lingua.t("Un teschio viene tolto: %d di 5.") % teschi)
 		evento.emit("teschio", {"n": teschi})
 
 
 func _guadagna_vittoria(i: int) -> void:
 	if attesa.has(Dati.segreto_id(21)) and teschi > 0:
-		var r = await chiedi(i, {"tipo": "belva_vittoria", "titolo": "La belva si è risvegliata", "testo": "Invece del pezzo di pittura puoi togliere un teschio.",
-			"opzioni": [{"testo": "Prendi il pezzo di pittura"}, {"testo": "Togli un teschio"}]})
+		var r = await chiedi(i, {"tipo": "belva_vittoria", "titolo": Lingua.t("La belva si è risvegliata"), "testo": Lingua.t("Invece del pezzo di pittura puoi togliere un teschio."),
+			"opzioni": [{"testo": Lingua.t("Prendi il pezzo di pittura")}, {"testo": Lingua.t("Togli un teschio")}]})
 		if int(r) == 1:
 			_togli_teschio()
 			return
 	vittorie = min(5, vittorie + 1)
-	_log("Pittura rupestre: %d di 5 pezzi." % vittorie)
+	_log(Lingua.t("Pittura rupestre: %d di 5 pezzi.") % vittorie)
 	evento.emit("vittoria", {"n": vittorie})
 	_controlla_fine()
 
@@ -1539,7 +1540,7 @@ func _controlla_fine() -> void:
 	elif teschi >= 5:
 		esito = "sconfitta"
 	if esito != "":
-		_log("La pittura rupestre è completa: avete vinto!" if esito == "vittoria" else "Cinque teschi: la tribù non ce l'ha fatta.")
+		_log(Lingua.t("La pittura rupestre è completa: avete vinto!") if esito == "vittoria" else Lingua.t("Cinque teschi: la tribù non ce l'ha fatta."))
 		cambiato.emit()
 
 
@@ -1558,19 +1559,19 @@ func _rimuovi_carta_ovunque(id: int) -> void:
 
 func _segreto(i: int, posti: Array, n: int) -> void:
 	if not segreti.has(n):
-		_log("Il segreto %d non è più disponibile." % n)
+		_log(Lingua.t("Il segreto %d non è più disponibile.") % n)
 		return
 	segreti.erase(n)
 	var id := Dati.segreto_id(n)
 	var c: Dictionary = C[id]
-	_log("%s scopre il segreto %d: «%s»." % [giocatori[i]["nome"], n, c["nome"]])
+	_log(Lingua.t("%s scopre il segreto %d: «%s».") % [giocatori[i]["nome"], n, c["nome"]])
 	evento.emit("segreto", {"carta": id, "posto": i})
 	if c["distruggi_alla_scoperta"] != "":
 		for m in missioni.duplicate():
-			if C[m]["nome"] == c["distruggi_alla_scoperta"]:
+			if C[m]["chiave"] == c["distruggi_alla_scoperta"]:
 				missioni.erase(m)
 				cimitero.append(m)
-				_log("La missione «%s» è superata." % C[m]["nome"])
+				_log(Lingua.t("La missione «%s» è superata.") % C[m]["nome"])
 	match c["zona"]:
 		"gruppo":
 			giocatori[i]["gruppo"].append(id)
@@ -1580,7 +1581,7 @@ func _segreto(i: int, posti: Array, n: int) -> void:
 			attesa.append(id)
 			if n == 21:
 				belva_furiosa = true
-				_log("La belva è furiosa! I sei artigli vengono mescolati nei mazzi.")
+				_log(Lingua.t("La belva è furiosa! I sei artigli vengono mescolati nei mazzi."))
 				for a in Dati.MODULI["J"]["artigli"]:
 					var g: Dictionary = giocatori[rng.randi_range(0, giocatori.size() - 1)]
 					g["mazzo"].insert(rng.randi_range(0, g["mazzo"].size()), int(a))
@@ -1604,7 +1605,7 @@ func _risolvi_extra(i: int, posti: Array, id: int) -> void:
 		var opz := []
 		for v in voci:
 			opz.append({"testo": v["testo"], "voce": v})
-		var r = await chiedi(i, {"tipo": "opzione", "titolo": "%s: «%s»" % [g["nome"], C[id]["nome"]], "testo": "Carta in più da risolvere.", "opzioni": opz, "carta": id, "conferma": true})
+		var r = await chiedi(i, {"tipo": "opzione", "titolo": Lingua.t("%s: «%s»") % [g["nome"], C[id]["nome"]], "testo": Lingua.t("Carta in più da risolvere."), "opzioni": opz, "carta": id, "conferma": true})
 		var v: Dictionary = opz[int(r)]["voce"]
 		var e := await _esegui_voce(i, id, v)
 		if e == "riprova":
@@ -1647,14 +1648,14 @@ func _esegui_negativa(i: int, id: int, o: Dictionary) -> void:
 				_togli_attrezzo(i, t)
 	if int(o["carte"]) > 0:
 		await _scarta_dal_mazzo(i, int(o["carte"]), [i])
-	_log("%s subisce: %s." % [g["nome"], descrivi_opzione(o, id)])
+	_log(Lingua.t("%s subisce: %s.") % [g["nome"], descrivi_opzione(o, id)])
 	for t in o["attrezzi"]:
 		for k in int(o["attrezzi"][t]):
-			await _guadagna_attrezzo(i, [i], t, C[id]["nome"])
+			await _guadagna_attrezzo(i, [i], t, C[id]["chiave"])
 	var gu: Dictionary = o["guadagna"]
 	for r in ["cibo", "legno", "pietra"]:
 		if int(gu.get(r, 0)) > 0:
-			await _guadagna_risorsa(i, r, int(gu[r]), C[id]["nome"])
+			await _guadagna_risorsa(i, r, int(gu[r]), C[id]["chiave"])
 	for k in int(gu.get("S", 0)):
 		_dai_sogno(i)
 	for sn in gu.get("G", []):
@@ -1690,22 +1691,22 @@ func _speciale(i: int, posti: Array, s: String, id: int) -> void:
 			prese.reverse()
 			for k in range(prese.size() - 1, -1, -1):
 				g["mazzo"].push_front(prese[k])
-			_log("%s rimette %d carte coperte in cima al proprio mazzo." % [g["nome"], prese.size()])
+			_log(Lingua.t("%s rimette %d carte coperte in cima al proprio mazzo.") % [g["nome"], prese.size()])
 		"mercante":
 			var opz := []
 			for r in risorse:
 				if risorse[r] > 0:
-					opz.append({"testo": "Dai 1 %s, ricevi le altre due" % Dati.RISORSE[r].to_lower(), "r": r})
+					opz.append({"testo": Lingua.t("Dai 1 %s, ricevi le altre due") % Dati.RISORSE[r].to_lower(), "r": r})
 			if opz.is_empty():
 				return
-			opz.append({"testo": "Non scambiare", "r": ""})
-			var x = await chiedi(i, {"tipo": "mercante", "titolo": "Mercante", "testo": "Dai una risorsa e prendi una di ciascuna delle altre due.", "opzioni": opz})
+			opz.append({"testo": Lingua.t("Non scambiare"), "r": ""})
+			var x = await chiedi(i, {"tipo": "mercante", "titolo": Lingua.t("Mercante"), "testo": Lingua.t("Dai una risorsa e prendi una di ciascuna delle altre due."), "opzioni": opz})
 			var r0: String = opz[int(x)]["r"]
 			if r0 != "":
 				risorse[r0] -= 1
 				for r in risorse:
 					if r != r0:
-						await _guadagna_risorsa(i, r, 1, C[id]["nome"])
+						await _guadagna_risorsa(i, r, 1, C[id]["chiave"])
 		"valanga":
 			var monti := []
 			for c in g["mazzo"]:
@@ -1714,31 +1715,31 @@ func _speciale(i: int, posti: Array, s: String, id: int) -> void:
 			for c in monti:
 				g["mazzo"].erase(c)
 				scarti_scoperti.append(c)
-			_log("%s scarta %d carte montagna dal mazzo." % [g["nome"], monti.size()])
+			_log(Lingua.t("%s scarta %d carte montagna dal mazzo.") % [g["nome"], monti.size()])
 			for k in monti.size():
-				await _subisci_danno([i], 1, "valanga")
+				await _subisci_danno([i], 1, Lingua.t("valanga"))
 			if g["rivelata"] == id:
 				_distruggi_rivelata(i)
 		"gelo":
 			for j in giocatori.size():
 				var gj: Dictionary = giocatori[j]
 				if gj["rivelata"] >= 0 and not gj["risolta"] and C[gj["rivelata"]]["dorso_tipo"] == "bosco":
-					_log("Il gelo rovina «%s» di %s." % [C[gj["rivelata"]]["nome"], gj["nome"]])
+					_log(Lingua.t("Il gelo rovina «%s» di %s.") % [C[gj["rivelata"]]["nome"], gj["nome"]])
 					_scarta_rivelata(j, false)
 					gj["risolta"] = true
 		"umanosenzateschio", "distruggiumano":
 			var opz := []
 			for c in g["gruppo"]:
 				if C[c]["tipo"] == "U":
-					opz.append({"testo": "Perdi %s" % C[c]["nome"], "c": c})
+					opz.append({"testo": Lingua.t("Perdi %s") % C[c]["nome"], "c": c})
 			if opz.is_empty():
 				return
-			var x = await chiedi(i, {"tipo": "perdi_umano", "titolo": "Un umano va perso", "testo": "Scegli chi lascia il gruppo." + (" Non prendete teschi." if s == "umanosenzateschio" else ""), "opzioni": opz, "conferma": true})
+			var x = await chiedi(i, {"tipo": "perdi_umano", "titolo": Lingua.t("Un umano va perso"), "testo": Lingua.t("Scegli chi lascia il gruppo.") + (Lingua.t(" Non prendete teschi.") if s == "umanosenzateschio" else ""), "opzioni": opz, "conferma": true})
 			var c0: int = opz[int(x)]["c"]
 			g["gruppo"].erase(c0)
 			g["danni"].erase(c0)
 			cimitero.append(c0)
-			_log("%s perde %s." % [g["nome"], C[c0]["nome"]])
+			_log(Lingua.t("%s perde %s.") % [g["nome"], C[c0]["nome"]])
 			if s == "distruggiumano":
 				_aggiungi_teschi(1)
 			await _controlla_gruppo_vuoto(i)
@@ -1749,28 +1750,28 @@ func _speciale(i: int, posti: Array, s: String, id: int) -> void:
 					k = n
 					break
 			if k < 0:
-				await _subisci_danno([i], 2, "nevicata")
+				await _subisci_danno([i], 2, Lingua.t("nevicata"))
 				return
 			var neve: int = g["mazzo"][k]
 			g["mazzo"].remove_at(k)
 			if g["rivelata"] == id:
 				_scarta_rivelata(i, false)
-			_log("%s scopre la carta neve «%s»." % [g["nome"], C[neve]["nome"]])
+			_log(Lingua.t("%s scopre la carta neve «%s».") % [g["nome"], C[neve]["nome"]])
 			await _risolvi_extra(i, posti, neve)
 		"contagio":
 			for c in g["gruppo"].duplicate():
 				if int(g["danni"].get(c, 0)) > 0:
-					await _danno_singolo(i, c, "contagio")
+					await _danno_singolo(i, c, Lingua.t("contagio"))
 		"febbre":
 			for p in giocatori.size():
 				for c in giocatori[p]["gruppo"].duplicate():
 					if C[c]["tipo"] == "U":
-						await _danno_singolo(p, c, "febbre")
+						await _danno_singolo(p, c, Lingua.t("febbre"))
 		"guerriera2":
 			_danno_guerriera(2)
 		"curaguerriera2":
 			guerriere_danni = max(0, guerriere_danni - 2)
-			_log("Jhula cura la guerriera.")
+			_log(Lingua.t("Jhula cura la guerriera."))
 		"missionemani":
 			if guerriere.is_empty():
 				_aggiungi_teschi(1)
@@ -1780,7 +1781,7 @@ func _speciale(i: int, posti: Array, s: String, id: int) -> void:
 			var n := 1 if s == "tigre1" else 2
 			if attesa.has(Dati.segreto_id(22)):
 				tigre_danni += n
-				_log("La tigre dai denti a sciabola subisce %d danno (%d di 5)." % [n, tigre_danni])
+				_log(Lingua.t("La tigre dai denti a sciabola subisce %d danno (%d di 5).") % [n, tigre_danni])
 				evento.emit("tigre", {"n": tigre_danni})
 				if tigre_danni >= 5:
 					attesa.erase(Dati.segreto_id(22))
@@ -1791,11 +1792,11 @@ func _speciale(i: int, posti: Array, s: String, id: int) -> void:
 			for j in giocatori.size():
 				var gj: Dictionary = giocatori[j]
 				if j != i and gj["rivelata"] >= 0 and not gj["risolta"] and Dati.ANIMALI.has(gj["rivelata"]):
-					opz.append({"testo": "Distruggi «%s» di %s" % [C[gj["rivelata"]]["nome"], gj["nome"]], "posto": j})
+					opz.append({"testo": Lingua.t("Distruggi «%s» di %s") % [C[gj["rivelata"]]["nome"], gj["nome"]], "posto": j})
 			if opz.is_empty():
-				await _subisci_danno([i], 3 if belva_furiosa else 1, "fame senza fine")
+				await _subisci_danno([i], 3 if belva_furiosa else 1, Lingua.t("fame senza fine"))
 				return
-			var x = await chiedi(i, {"tipo": "fame", "titolo": "Fame senza fine", "testo": "La belva divora un animale scoperto da un compagno.", "opzioni": opz})
+			var x = await chiedi(i, {"tipo": "fame", "titolo": Lingua.t("Fame senza fine"), "testo": Lingua.t("La belva divora un animale scoperto da un compagno."), "opzioni": opz})
 			var j0: int = opz[int(x)]["posto"]
 			_distruggi_rivelata(j0)
 			giocatori[j0]["risolta"] = true
@@ -1804,10 +1805,10 @@ func _speciale(i: int, posti: Array, s: String, id: int) -> void:
 			for j in giocatori.size():
 				var gj: Dictionary = giocatori[j]
 				if j != i and gj["rivelata"] >= 0 and not gj["risolta"] and C[gj["rivelata"]]["tipo"] == "P":
-					opz.append({"testo": "Scarta «%s» di %s" % [C[gj["rivelata"]]["nome"], gj["nome"]], "posto": j})
+					opz.append({"testo": Lingua.t("Scarta «%s» di %s") % [C[gj["rivelata"]]["nome"], gj["nome"]], "posto": j})
 			if opz.is_empty():
 				return
-			var x = await chiedi(i, {"tipo": "ahab", "titolo": "Ahab", "testo": "Il pericolo di un compagno viene scartato senza effetti.", "opzioni": opz})
+			var x = await chiedi(i, {"tipo": "ahab", "titolo": Lingua.t("Ahab"), "testo": Lingua.t("Il pericolo di un compagno viene scartato senza effetti."), "opzioni": opz})
 			var j0: int = opz[int(x)]["posto"]
 			_scarta_rivelata(j0, false)
 			giocatori[j0]["risolta"] = true
@@ -1817,7 +1818,7 @@ func _speciale(i: int, posti: Array, s: String, id: int) -> void:
 				if fiume.is_empty():
 					break
 				scarti_scoperti.append(fiume.pop_front())
-			_log("%d carte del Grande fiume vanno negli scarti." % n)
+			_log(Lingua.t("%d carte del Grande fiume vanno negli scarti.") % n)
 			if s == "fiume2" and _ha_attrezzo_gruppo(i, "zattera"):
 				_togli_attrezzo(i, "zattera")
 		"terrelontane":
@@ -1826,9 +1827,9 @@ func _speciale(i: int, posti: Array, s: String, id: int) -> void:
 			while prese < 3 and not animali.is_empty():
 				var opz := []
 				for c in animali:
-					opz.append({"testo": "Riprendi «%s»" % C[c]["nome"], "c": c})
-				opz.append({"testo": "Basta così", "c": -1})
-				var x = await chiedi(i, {"tipo": "terre", "titolo": "Terre lontane", "testo": "Fino a 3 animali dal cimitero, coperti sul tuo mazzo.", "opzioni": opz})
+					opz.append({"testo": Lingua.t("Riprendi «%s»") % C[c]["nome"], "c": c})
+				opz.append({"testo": Lingua.t("Basta così"), "c": -1})
+				var x = await chiedi(i, {"tipo": "terre", "titolo": Lingua.t("Terre lontane"), "testo": Lingua.t("Fino a 3 animali dal cimitero, coperti sul tuo mazzo."), "opzioni": opz})
 				var c0: int = opz[int(x)]["c"]
 				if c0 < 0:
 					break
@@ -1844,8 +1845,8 @@ func _danno_singolo(p: int, c: int, fonte: String) -> void:
 	var g: Dictionary = giocatori[p]
 	for t in ["pelle", "vestiti"]:
 		if int(g["attrezzi"].get(t, 0)) > 0:
-			var r = await chiedi(p, {"tipo": "para_singolo", "titolo": "%s: 1 danno a %s" % [fonte.capitalize(), C[c]["nome"]],
-				"testo": "Vuoi parare con %s?" % Dati.nome_attrezzo(t).to_lower(), "opzioni": [{"testo": "Para con " + Dati.nome_attrezzo(t).to_lower()}, {"testo": "Subisci il danno"}]})
+			var r = await chiedi(p, {"tipo": "para_singolo", "titolo": Lingua.t("%s: 1 danno a %s") % [fonte.capitalize(), C[c]["nome"]],
+				"testo": Lingua.t("Vuoi parare con %s?") % Dati.nome_attrezzo(t).to_lower(), "opzioni": [{"testo": Lingua.t("Para con ") + Dati.nome_attrezzo(t).to_lower()}, {"testo": Lingua.t("Subisci il danno")}]})
 			if int(r) == 0:
 				_togli_attrezzo(p, t)
 				return
@@ -1858,12 +1859,12 @@ func _danno_guerriera(n: int) -> void:
 		return
 	guerriere_danni += n
 	var c: int = guerriere[0]
-	_log("La guerriera in guardia subisce %d danni." % n)
+	_log(Lingua.t("La guerriera in guardia subisce %d danni.") % n)
 	if guerriere_danni > int(C[c]["vita"]):
 		guerriere.pop_front()
 		cimitero.append(c)
 		guerriere_danni = 0
-		_log("La guerriera cade.")
+		_log(Lingua.t("La guerriera cade."))
 		_aggiungi_teschi(1)
 	cambiato.emit()
 
@@ -1874,15 +1875,15 @@ func _visione(i: int) -> void:
 	if n == 0:
 		return
 	var viste: Array = g["mazzo"].slice(0, n)
-	var r = await chiedi(i, {"tipo": "visione", "titolo": "Visione", "testo": "Guardi le prime %d carte del tuo mazzo. Scegli quali spostare in fondo." % n,
-		"carte": viste, "opzioni": [{"testo": "Lascia tutto com'è", "fondo": []}] + _combinazioni_fondo(viste), "conferma": true})
+	var r = await chiedi(i, {"tipo": "visione", "titolo": Lingua.t("Visione"), "testo": Lingua.t("Guardi le prime %d carte del tuo mazzo. Scegli quali spostare in fondo.") % n,
+		"carte": viste, "opzioni": [{"testo": Lingua.t("Lascia tutto com'è"), "fondo": []}] + _combinazioni_fondo(viste), "conferma": true})
 	var opz: Array = [{"testo": "", "fondo": []}] + _combinazioni_fondo(viste)
 	var fondo: Array = opz[int(r)]["fondo"]
 	for c in fondo:
 		g["mazzo"].erase(c)
 		g["mazzo"].append(c)
 	if not fondo.is_empty():
-		_log("%s sposta %d carte in fondo al mazzo." % [g["nome"], fondo.size()])
+		_log(Lingua.t("%s sposta %d carte in fondo al mazzo.") % [g["nome"], fondo.size()])
 
 
 func _combinazioni_fondo(viste: Array) -> Array:
@@ -1895,7 +1896,7 @@ func _combinazioni_fondo(viste: Array) -> Array:
 			if mask & (1 << k):
 				sel.append(viste[k])
 				nomi.append(C[viste[k]]["nome"])
-		out.append({"testo": "In fondo: " + ", ".join(nomi), "fondo": sel})
+		out.append({"testo": Lingua.t("In fondo: ") + Lingua.t(", ").join(nomi), "fondo": sel})
 	return out
 
 
@@ -1906,16 +1907,16 @@ func _scarta_a_scelta(i: int, solo_rosse: bool) -> void:
 		var c: int = g["mazzo"][k]
 		if solo_rosse and not e_rosso(c):
 			continue
-		opz.append({"testo": "Carta %d del mazzo (dorso %s)" % [k + 1, _nome_dorso(c)], "c": c})
+		opz.append({"testo": Lingua.t("Carta %d del mazzo (dorso %s)") % [k + 1, _nome_dorso(c)], "c": c})
 	if opz.is_empty():
 		return
-	opz.append({"testo": "Nessuna", "c": -1})
-	var r = await chiedi(i, {"tipo": "scarta_scelta", "titolo": "Scarta una carta dal tuo mazzo", "testo": "Va negli scarti coperti senza effetti (anche se rossa).", "opzioni": opz, "conferma": true})
+	opz.append({"testo": Lingua.t("Nessuna"), "c": -1})
+	var r = await chiedi(i, {"tipo": "scarta_scelta", "titolo": Lingua.t("Scarta una carta dal tuo mazzo"), "testo": Lingua.t("Va negli scarti coperti senza effetti (anche se rossa)."), "opzioni": opz, "conferma": true})
 	var c0: int = opz[int(r)]["c"]
 	if c0 >= 0:
 		g["mazzo"].erase(c0)
 		scarti_coperti.append(c0)
-		_log("%s scarta una carta dal mazzo senza effetti." % g["nome"])
+		_log(Lingua.t("%s scarta una carta dal mazzo senza effetti.") % g["nome"])
 
 
 # =====================================================================================
@@ -1924,7 +1925,7 @@ func _scarta_a_scelta(i: int, solo_rosse: bool) -> void:
 
 func _fase_notte() -> void:
 	fase = "notte"
-	_log("Cala la notte (giorno %d)." % giorno)
+	_log(Lingua.t("Cala la notte (giorno %d).") % giorno)
 	evento.emit("notte", {})
 	cambiato.emit()
 	# 1. nutrire gli umani
@@ -1933,9 +1934,9 @@ func _fase_notte() -> void:
 		bocche += numero_umani(p)
 	var mangiano: int = min(bocche, risorse["cibo"])
 	risorse["cibo"] -= mangiano
-	_log("La tribù mangia: %d cibo per %d umani." % [mangiano, bocche])
+	_log(Lingua.t("La tribù mangia: %d cibo per %d umani.") % [mangiano, bocche])
 	if bocche > mangiano:
-		_log("%d umani restano affamati." % (bocche - mangiano))
+		_log(Lingua.t("%d umani restano affamati.") % (bocche - mangiano))
 		_aggiungi_teschi(bocche - mangiano)
 	cambiato.emit()
 	if esito != "":
@@ -1970,7 +1971,7 @@ func _fase_notte() -> void:
 	_mescola(tutte)
 	_distribuisci(tutte)
 	giorno += 1
-	_log("Inizia il giorno %d." % giorno)
+	_log(Lingua.t("Inizia il giorno %d.") % giorno)
 	evento.emit("giorno", {"n": giorno})
 	cambiato.emit()
 
@@ -1985,18 +1986,18 @@ func _risolvi_notturna(id: int, opzioni: Array) -> void:
 		var o: Dictionary = opzioni[k]
 		if not o["neg"]:
 			if _fattibile_tribu(o):
-				opz.append({"testo": descrivi_opzione(o, id), "k": k})
+				opz.append({"testo": descrivi_opzione(o, id), "k": k, "azione": o})
 			continue
 		neg_tutte.append(k)
 		if _paga_tribu_possibile(o):
 			neg_eseg.append(k)
 	for k in (neg_eseg if not neg_eseg.is_empty() else neg_tutte):
-		opz.append({"testo": descrivi_opzione(opzioni[k], id), "k": k})
+		opz.append({"testo": descrivi_opzione(opzioni[k], id), "k": k, "azione": opzioni[k]})
 	if opz.is_empty():
 		return
-	var r = await chiedi(capo(), {"tipo": "missione", "titolo": "Notte: «%s»" % C[id]["nome"], "testo": "Scegliete insieme una delle azioni.", "opzioni": opz, "carta": id, "conferma": true})
+	var r = await chiedi(capo(), {"tipo": "missione", "titolo": Lingua.t("Notte: «%s»") % C[id]["nome"], "testo": Lingua.t("Scegliete insieme una delle azioni."), "opzioni": opz, "carta": id, "conferma": true})
 	var o: Dictionary = opzioni[opz[int(r)]["k"]]
-	_log("«%s»: %s." % [C[id]["nome"], descrivi_opzione(o, id)])
+	_log(Lingua.t("«%s»: %s.") % [C[id]["nome"], descrivi_opzione(o, id)])
 	# pagamento collettivo
 	for rr in o["paga"]:
 		if rr == "any":
@@ -2093,81 +2094,81 @@ func descrivi_opzione(o: Dictionary, id: int = -1) -> String:
 	var req: Dictionary = o["req"]
 	for s in ["F", "P", "D"]:
 		if int(req.get(s, 0)) > 0:
-			parti.append("%d %s" % [req[s], Dati.ABILITA[s]])
+			parti.append("%s %d" % [Dati.ABILITA[s], req[s]])
 	if int(req.get("W", 0)) > 0:
-		parti.append("%d %s" % [req["W"], "dado" if int(req["W"]) == 1 else "dadi"])
+		parti.append(Lingua.quantita("%d dado", "%d dadi", req["W"]))
 	for cnd in o["cond"]:
 		var s: String = cnd
 		if s.begins_with("carta:"):
-			parti.append("avete «%s»" % s.substr(6).replace("|", "» o «"))
+			var nomi := []
+			for chiave in s.substr(6).split("|"):
+				nomi.append(Lingua.t("«%s»") % Dati.nome_carta(chiave))
+			parti.append(Lingua.t("avete ") + Lingua.t(" o ").join(nomi))
 		elif s.begins_with("distrutta:"):
-			parti.append("«%s» è distrutta" % s.substr(10))
+			parti.append(Lingua.t("«%s» è distrutta") % Dati.nome_carta(s.substr(10)))
 		elif s == "umani1-2":
-			parti.append("hai 1–2 umani")
+			parti.append(Lingua.t("hai 1–2 umani"))
 		elif s == "umani3+":
-			parti.append("hai 3 o più umani")
+			parti.append(Lingua.t("hai 3 o più umani"))
 		elif s == "lupi5":
-			parti.append("5 lupi distrutti")
+			parti.append(Lingua.t("5 lupi distrutti"))
 		elif s == "desideri0":
-			parti.append("tutti e 4 i desideri esauditi")
+			parti.append(Lingua.t("tutti e 4 i desideri esauditi"))
 		elif s == "fiumevuoto":
-			parti.append("il Grande fiume è vuoto")
+			parti.append(Lingua.t("il Grande fiume è vuoto"))
 		elif s == "vittorie5":
-			parti.append("avete 5 pezzi di pittura")
+			parti.append(Lingua.t("avete 5 pezzi di pittura"))
 		elif s == "aiutozattera":
-			parti.append("ti aiuta un compagno con la zattera")
+			parti.append(Lingua.t("ti aiuta un compagno con la zattera"))
 	for r in o["paga"]:
-		parti.append("dai %d %s" % [o["paga"][r], "risorse a scelta" if r == "any" else Dati.RISORSE[r].to_lower()])
+		parti.append(Lingua.t("dai %d %s") % [o["paga"][r], Lingua.t("risorse a scelta") if r == "any" else Dati.RISORSE[r]])
 	for t in o["paga_attrezzi"]:
-		parti.append("dai %s%s" % ["" if int(o["paga_attrezzi"][t]) == 1 else str(o["paga_attrezzi"][t]) + " ", Dati.nome_attrezzo(t).to_lower()])
+		parti.append(Lingua.t("dai %s x%d") % [Dati.nome_attrezzo(t), o["paga_attrezzi"][t]])
 	if o.get("deposito", false):
-		parti.append("con quanto messo sulla carta")
+		parti.append(Lingua.t("con quanto messo sulla carta"))
+	if o["speciali"].has("distruggiahab"):
+		parti.append(Lingua.t(TESTI_SPECIALI["distruggiahab"]))
 	if int(o["carte"]) > 0:
-		parti.append("scarta %d %s" % [o["carte"], "carta" if int(o["carte"]) == 1 else "carte"])
+		parti.append(Lingua.quantita("scarta %d carta", "scarta %d carte", o["carte"]))
 	if o["distruggi"]:
-		parti.append("distruggi la carta")
-	var costo := ", ".join(parti)
+		parti.append(Lingua.t("distruggi la carta"))
+	var costo := Lingua.t(", ").join(parti)
 	var bott := []
 	var gu: Dictionary = o["guadagna"]
 	for r in ["cibo", "legno", "pietra"]:
 		if int(gu.get(r, 0)) > 0:
-			bott.append("%d %s" % [gu[r], Dati.RISORSE[r].to_lower()])
+			bott.append("%s ×%d" % [Dati.RISORSE[r], gu[r]])
 	for t in o["attrezzi"]:
-		bott.append(("%d " % o["attrezzi"][t] if int(o["attrezzi"][t]) > 1 else "") + Dati.nome_attrezzo(t).to_lower())
+		bott.append("%s ×%d" % [Dati.nome_attrezzo(t), o["attrezzi"][t]])
 	if int(gu.get("U", 0)) > 0:
-		bott.append("un nuovo umano")
+		bott.append(Lingua.t("recluta un umano"))
 	if int(gu.get("S", 0)) > 0:
-		bott.append("%d sogn%s" % [gu["S"], "o" if int(gu["S"]) == 1 else "i"])
+		bott.append(Lingua.quantita("%d sogno", "%d sogni", gu["S"]))
 	if int(gu.get("I", 0)) > 0:
-		bott.append("%d ide%s" % [gu["I"], "a" if int(gu["I"]) == 1 else "e"])
+		bott.append(Lingua.quantita("%d idea", "%d idee", gu["I"]))
 	if int(gu.get("costruisci", 0)) > 0:
-		bott.append("costruisci %d ide%s" % [gu["costruisci"], "a" if int(gu["costruisci"]) == 1 else "e"])
+		bott.append(Lingua.quantita("costruisci %d idea", "costruisci %d idee", gu["costruisci"]))
 	if int(gu.get("cura", 0)) > 0:
-		bott.append("cura %d" % gu["cura"])
+		bott.append(Lingua.t("cura %d") % gu["cura"])
 	if int(gu.get("K", 0)) > 0:
-		bott.append("togli un teschio")
+		bott.append(Lingua.t("togli un teschio"))
 	if int(gu.get("V", 0)) > 0:
-		bott.append("%d pezz%s di pittura" % [gu["V"], "o" if int(gu["V"]) == 1 else "i"])
+		bott.append(Lingua.quantita("%d pezzo di pittura", "%d pezzi di pittura", gu["V"]))
 	for n in gu.get("G", []):
-		bott.append("segreto %d" % n)
+		bott.append(Lingua.t("segreto %d") % n)
 	for s in o.get("speciali", []):
 		if s != "distruggiahab":
-			bott.append(TESTI_SPECIALI.get(s, s))
+			bott.append(Lingua.t(TESTI_SPECIALI.get(s, s)))
 	if int(o["danno"]) > 0:
-		bott.append("%d dann%s" % [o["danno"], "o" if int(o["danno"]) == 1 else "i"])
+		bott.append(Lingua.quantita("%d danno", "%d danni", o["danno"]))
 	if int(o["teschi"]) > 0:
-		bott.append("%d teschi%s" % [o["teschi"], "o" if int(o["teschi"]) == 1 else ""])
-	var b := ", ".join(bott)
-	if o["neg"]:
-		var t := costo
-		if b != "":
-			t = (t + ", " if t != "" else "") + b
-		return t if t != "" else "nessun effetto"
+		bott.append(Lingua.quantita("%d teschio", "%d teschi", o["teschi"]))
+	var b := Lingua.t(", ").join(bott)
 	if costo == "":
-		return b if b != "" else "nessun effetto"
+		return b if b != "" else Lingua.t("nessun effetto")
 	if b == "":
 		return costo
-	return costo + " — ottieni " + b
+	return costo + (Lingua.t(", ") if o["neg"] else Lingua.t(" — ottieni ")) + b
 
 
 func descrivi_carta(id: int) -> String:
@@ -2175,12 +2176,19 @@ func descrivi_carta(id: int) -> String:
 	if c["tipo"] == "U":
 		return _descrivi_umano(id)
 	var righe := []
+	if c.get("distruggi_alla_scoperta", "") != "":
+		righe.append(Lingua.t("Quando la scopri, distruggi «%s»") % Dati.nome_carta(c["distruggi_alla_scoperta"]))
 	for o in c["opzioni"]:
-		righe.append(("Aiutando la carta: " if o["aiuto_carta"] else "") + descrivi_opzione(o, id))
+		var prefix := Lingua.t("Aiutando la carta: ") if o["aiuto_carta"] else ""
+		if o["stato"] == "calma":
+			prefix += Lingua.t("Prima del risveglio della belva: ")
+		elif o["stato"] == "furiosa":
+			prefix += Lingua.t("Quando la belva è furiosa: ")
+		righe.append(prefix + descrivi_opzione(o, id))
 	if c["aiuto"]:
-		righe.append("Oppure: aiuta un compagno o una carta")
+		righe.append(Lingua.t("Oppure: aiuta un compagno o una carta"))
 	for o in c["notte"]:
-		righe.append("Di notte: " + descrivi_opzione(o, id))
+		righe.append(Lingua.t("Di notte: ") + descrivi_opzione(o, id))
 	return "\n".join(righe)
 
 

@@ -4,7 +4,28 @@ Versione digitale amatoriale di **Paleo** (Peter Rustemeyer, Hans im Glück, 202
 un gioco cooperativo in cui la tribù esplora l'età della pietra carta dopo carta, guardando solo i
 dorsi, per sopravvivere alle notti e completare la pittura rupestre.
 
-Si gioca nel browser: https://tannoiser2.github.io/Paleo/
+[中文说明](README.zh-CN.md) · [Versione online del progetto originale](https://tannoiser2.github.io/Paleo/)
+
+## Lingue
+
+Il menu permette di scegliere fra **Italiano** e **简体中文** (cinese semplificato).
+Al primo avvio il gioco usa la lingua del sistema, con l'italiano come ripiego.
+La preferenza resta su questo dispositivo in `user://lingua.cfg`. I salvataggi e le partite
+online usano gli stessi identificatori in entrambe le lingue.
+
+Le immagini originali restano disponibili in tutte le lingue. Sul desktop, per usare immagini
+personali di singole carte, metti i file WebP in `user://locales/<lingua>/carte/<id>.webp` e
+riavvia. Le carte mancanti mantengono l'immagine originale.
+
+### Aggiungere una lingua
+
+1. Registra il codice della lingua e il suo nome in `locales/index.json`.
+2. Copia `locales/zh_CN.json` in `locales/<codice>.json`. Traduci i valori di `messaggi`
+   conservando le chiavi italiane, gli spazi e l'ordine dei segnaposto come `%s` e `%d`.
+3. Mantieni gli ID di `carte` e `spiegazioni` e i tag BBCode di `regole`. Puoi omettere
+   le voci ancora da tradurre. Il gioco usa i testi italiani per le voci assenti.
+4. Verifica i caratteri del nuovo alfabeto e, se serve, aggiungi il font in `scripts/ui/ui.gd`.
+   I dati delle regole in `data/carte.json` non richiedono modifiche.
 
 ## Che cosa c'è
 
@@ -35,13 +56,16 @@ Si gioca nel browser: https://tannoiser2.github.io/Paleo/
 - `scripts/core/motore.gd` — il motore delle regole (deterministico: stesso seme e stesse scelte,
   stessa partita, anche online).
 - `scripts/core/ia.gd` — i compagni IA.
-- `scripts/ui/` — menu, vista della partita, tavolo 3D, regole in italiano.
+- `scripts/ui/` — menu, vista della partita, tavolo 3D, regole e selezione della lingua.
 - `scripts/net/` — gioco online in lockstep su Firebase.
 - `tests/` — partite automatiche (`sim.gd`), partita con l'interfaccia e schermate (`vivo.gd`).
 
 ## Prove
 
 ```
+godot --headless --path . --import
+godot --headless --path . -s tests/i18n.gd             # scelte IA e ripresa fra lingue diverse
+godot --headless --path . -s tests/zh.gd               # nomi, azioni, condizioni e font
 godot --headless --path . -s tests/sim.gd -- 21          # 21 partite solo IA su tutti i livelli
 xvfb-run godot --path . -s tests/vivo.gd -- /tmp/vivo 3d # partita con l'interfaccia + schermate
 python3 tools/controlla_glifi.py                          # nessun carattere mancante nei font
@@ -56,4 +80,4 @@ su `main` il cui messaggio contiene `[pubblica]`. Pubblica su GitHub Pages e, se
 ## Materiale
 
 Immagini dalle scansioni dell'edizione italiana (e, per quattro carte, dal modulo Tabletop Simulator «Paleo German»). Font: Amatic SC, Alegreya
-Sans e Rubik Dirt (SIL Open Font License). Uso personale e non commerciale.
+Sans, Rubik Dirt e [Noto Sans SC](assets/fonts/OFL-NotoSansSC.txt) (SIL Open Font License). Uso personale e non commerciale.
