@@ -29,7 +29,18 @@ func scegli(m: Motore, posto: int, req: Dictionary) -> int:
 		"missione":
 			return _scegli_missione(m, opz, req)
 		"costruisci":
-			return _scegli_costruzione(m, opz)
+			# Le idee e «Basta così» precedono gli inviti. Chiedi aiuto
+			# solo se il compagno rende possibile un'idea preferita.
+			var idee := []
+			for k in opz.size():
+				if opz[k].has("posto"):
+					var insieme: Array = opz[k]["idee"]
+					var scelta := _scegli_costruzione(m, insieme)
+					if scelta < insieme.size() and not idee.has(insieme[scelta]):
+						return k
+				elif not opz[k]["x"].is_empty():
+					idee.append(opz[k]["x"])
+			return _scegli_costruzione(m, idee)
 		"cura":
 			return _scegli_cura(m, opz)
 		"destinatario":
@@ -278,13 +289,8 @@ func valore_opzione(m: Motore, posto: int, o: Dictionary) -> float:
 	v += float(gu.get("K", 0)) * 6.0
 	v += float(gu.get("cura", 0)) * (1.2 if m._danni_gruppo(posto) > 0 else 0.0)
 	if int(gu.get("costruisci", 0)) > 0:
-		var possibili: Array = m._idee_costruibili([posto])
-		var opz := []
-		for x in possibili:
-			opz.append({"x": x})
-		opz.append({"x": {}})
-		var k := _scegli_costruzione(m, opz)
-		v += 2.5 if not opz[k]["x"].is_empty() else -0.5
+		var idee := m._idee_costruibili([posto] + m._aiutanti_costruzione([posto]))
+		v += 2.5 if _scegli_costruzione(m, idee) < idee.size() else -0.5
 	v += float(gu.get("G", []).size()) * 3.0
 	# costi: le carte scartate dalla cima del mazzo (i dorsi si vedono: le rosse fanno danno)
 	var nc: int = int(o["carte"])
@@ -415,10 +421,11 @@ func _scegli_missione(m: Motore, opz: Array, req: Dictionary) -> int:
 	return best
 
 
-func _scegli_costruzione(m: Motore, opz: Array) -> int:
+## L'indice subito dopo l'ultima idea corrisponde a «Basta così».
+func _scegli_costruzione(m: Motore, idee: Array) -> int:
 	# prima gli attrezzi che servono alle missioni
-	for k in opz.size():
-		var x: Dictionary = opz[k]["x"]
+	for k in idee.size():
+		var x: Dictionary = idee[k]
 		var t := ""
 		if x.has("base"):
 			t = x["base"]["attrezzo"]
@@ -427,8 +434,8 @@ func _scegli_costruzione(m: Motore, opz: Array) -> int:
 				t = tt
 		if t != "" and _manca_attrezzo(m, t) > 0:
 			return k
-	for k in opz.size():
-		var x: Dictionary = opz[k]["x"]
+	for k in idee.size():
+		var x: Dictionary = idee[k]
 		if x.has("carta"):
 			var o: Dictionary = m.C[x["carta"]]["opzioni"][0]
 			if int(o["guadagna"].get("V", 0)) > 0 or int(o["guadagna"].get("K", 0)) > 0:
@@ -436,8 +443,8 @@ func _scegli_costruzione(m: Motore, opz: Array) -> int:
 	var tutti: Dictionary = m._attrezzi_totali(range(m.giocatori.size()))
 	var ab: Dictionary = m.abilita_permanenti(range(m.giocatori.size()))
 	var ris := _riserva(m)
-	for k in opz.size():
-		var x: Dictionary = opz[k]["x"]
+	for k in idee.size():
+		var x: Dictionary = idee[k]
 		var paga: Dictionary = x["base"]["paga"] if x.has("base") else (m.C[x["carta"]]["opzioni"][0]["paga"] if x.has("carta") else {})
 		var intacca := false
 		for r in paga:
@@ -462,7 +469,7 @@ func _scegli_costruzione(m: Motore, opz: Array) -> int:
 			if t == "amigdala" and ab["D"] >= 3:
 				continue
 			return k
-	return opz.size() - 1
+	return idee.size()
 
 
 func _scegli_cura(m: Motore, opz: Array) -> int:
