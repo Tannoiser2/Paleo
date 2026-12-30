@@ -82,7 +82,7 @@ func _request_once(method: int, url: String, body = null, form := false) -> Dict
 	var err := http.request(url, headers, method, payload)
 	if err != OK:
 		http.queue_free()
-		last_error = "%s: richiesta non partita, errore %d" % [where, err]
+		last_error = Lingua.t("%s: richiesta non partita, errore %d") % [where, err]
 		push_warning("Net " + last_error)
 		return {"code": 0, "data": null}
 	var res: Array = await http.request_completed
@@ -91,7 +91,7 @@ func _request_once(method: int, url: String, body = null, form := false) -> Dict
 	var text: String = (res[3] as PackedByteArray).get_string_from_utf8()
 	var data = JSON.parse_string(text) if text != "" else null
 	if res[0] != HTTPRequest.RESULT_SUCCESS:
-		last_error = "%s: %s [%d]" % [where, RESULT_NAMES.get(res[0], "rete non raggiungibile"), res[0]]
+		last_error = "%s: %s [%d]" % [where, Lingua.t(RESULT_NAMES.get(res[0], "rete non raggiungibile")), res[0]]
 		push_warning("Net " + last_error)
 		return {"code": 0, "data": null}
 	if code >= 300:
@@ -100,17 +100,17 @@ func _request_once(method: int, url: String, body = null, form := false) -> Dict
 			msg = str(data["error"].get("message", msg))
 		elif data is Dictionary and data.has("error"):
 			msg = str(data["error"])
-		last_error = "%s: errore %d, %s" % [where, code, msg]
+		last_error = Lingua.t("%s: errore %d, %s") % [where, code, msg]
 		push_warning("Net " + last_error)
 	return {"code": code, "data": data}
 
 ## Nome breve del passo, per i messaggi d'errore.
 func _where(url: String) -> String:
 	if url.begins_with(auth_url.get_slice("?", 0)):
-		return "accesso anonimo"
+		return Lingua.t("accesso anonimo")
 	if url.begins_with(refresh_url.get_slice("?", 0)):
-		return "rinnovo accesso"
-	return "database"
+		return Lingua.t("rinnovo accesso")
+	return Lingua.t("database")
 
 const SESSION_FILE := "user://online.cfg"
 ## Prefisso delle chiavi del browser (sessionStorage), distinto da quello degli altri giochi.

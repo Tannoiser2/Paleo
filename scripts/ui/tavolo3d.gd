@@ -121,7 +121,7 @@ func _ready() -> void:
 	_costruisci_cimitero()
 	dinamici = Node3D.new()
 	sv.add_child(dinamici)
-	var aiuto := UI.etichetta("Tasto sinistro: ruota  |  destro o Maiusc + sinistro: sposta  |  rotellina: avvicina  |  frecce: sposta  |  doppio clic o R: vista iniziale", 15, UI.CENERE)
+	var aiuto := UI.etichetta(Lingua.t("Tasto sinistro: ruota  |  destro o Maiusc + sinistro: sposta  |  rotellina: avvicina  |  frecce: sposta  |  doppio clic o R: vista iniziale"), 15, UI.CENERE)
 	aiuto.position = Vector2(12, 8)
 	aiuto.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(aiuto)
@@ -518,7 +518,7 @@ func aggiorna(m: Motore) -> void:
 		i += 1
 	if not m.guerriere.is_empty():
 		_carta(m.guerriere[0], CAMPO + Vector3(7.2, 0.03, 0.5))
-		_scritta("Guerriere: %d" % m.guerriere.size(), CAMPO + Vector3(7.2, 0.05, -1.9), 60, UI.PERGAMENA)
+		_scritta(Lingua.t("Guerriere: %d") % m.guerriere.size(), CAMPO + Vector3(7.2, 0.05, -1.9), 60, UI.PERGAMENA)
 	# --- banco di lavoro: segnalini delle tre idee base sui loro cerchi
 	for t in SEGNALINI_BANCO:
 		_pila_segnalini(t, int(m.banco_attrezzi.get(t, 0)), SEGNALINI_BANCO[t] + Vector3(0, 0.03, 0), 0.72)
@@ -549,7 +549,7 @@ func aggiorna(m: Motore) -> void:
 	# --- cimitero: l'ultima carta distrutta nel vassoio
 	if not m.cimitero.is_empty():
 		_carta(m.cimitero[-1], CIMITERO + Vector3(0.3, 0.06 + 0.002 * m.cimitero.size(), 0.25), true, 0.95, 0.08)
-	_scritta("Cimitero: %d" % m.cimitero.size(), CIMITERO + Vector3(0, 0.05, 3.2), 80, UI.PERGAMENA, true)
+	_scritta(Lingua.t("Cimitero: %d") % m.cimitero.size(), CIMITERO + Vector3(0, 0.05, 3.2), 80, UI.PERGAMENA, true)
 	# --- Notte: pittura sulla sagoma del mammut, teschi nelle nicchie, missioni sulla luna, segreti sulla pergamena
 	for k in m.vittorie:
 		_piano(UI.tex("res://assets/segnalini/pittura%d.webp" % (k + 1)), _su(NOTTE, DIM_NOTTE, 0.205, 0.5 - 0.0775 * (k + 0.5), 0.04), Vector2(0.98, 2.5), 0.0, dinamici)
@@ -561,14 +561,14 @@ func aggiorna(m: Motore) -> void:
 	if not m.segreti.is_empty():
 		_pila(m.segreti.size(), 39 + int(m.segreti[0]), _su(NOTTE, DIM_NOTTE, 0.495, 0.74, 0.02))
 	if m.moduli.has("J"):
-		_scritta("La belva è %s" % ("FURIOSA" if m.belva_furiosa else "calma"), NOTTE + Vector3(0, 0.05, 6.4), 70, UI.RUGGINE if m.belva_furiosa else UI.PERGAMENA, true)
+		_scritta(Lingua.t("La belva è %s") % (Lingua.t("FURIOSA") if m.belva_furiosa else Lingua.t("calma")), NOTTE + Vector3(0, 0.05, 6.4), 70, UI.RUGGINE if m.belva_furiosa else UI.PERGAMENA, true)
 	# --- i gruppi dei giocatori, lungo il lato vicino
 	var centri := _centri(m.giocatori.size())
 	for p in m.giocatori.size():
 		var g: Dictionary = m.giocatori[p]
 		var L: float = centri[p] - 6.6
 		var z0 := 14.0
-		_scritta(g["nome"] + ("  (dorme)" if g["dorme"] else ""), Vector3(centri[p], 0.05, z0 - 2.6), 130, UI.OCRA, true)
+		_scritta(g["nome"] + (Lingua.t("  (dorme)") if g["dorme"] else ""), Vector3(centri[p], 0.05, z0 - 2.6), 130, UI.OCRA, true)
 		# mazzo coperto e, sotto, le prime tre carte aperte a ventaglio (si sceglie dal dorso)
 		if not g["mazzo"].is_empty():
 			_pila(g["mazzo"].size(), int(m.C[g["mazzo"][0]]["dorso"]), Vector3(L + 1.2, 0.0, z0))

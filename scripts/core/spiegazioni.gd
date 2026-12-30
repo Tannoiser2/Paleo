@@ -45,4 +45,4 @@ const TESTI := {
 
 
 static func testo(id: int) -> String:
-	return TESTI.get(id, "")
+	return Lingua.spiegazione(id, TESTI.get(id, ""))

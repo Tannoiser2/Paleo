@@ -2,7 +2,7 @@ class_name Dati
 ## Dati fissi del gioco: carte (da data/carte.json), attrezzi, moduli e livelli.
 
 ## Attrezzi: abilità permanenti (perm), abilità monouso (uso), effetti speciali, quantità nella scatola.
-const ATTREZZI := {
+const _ATTREZZI_IT := {
 	"torcia": {"nome": "Torcia", "uso": {"P": 1}, "scorta": 5},
 	"amigdala": {"nome": "Amigdala", "perm": {"D": 1}, "scorta": 5},
 	"lancia": {"nome": "Lancia", "perm": {"F": 1}, "scorta": 5},
@@ -19,12 +19,12 @@ const ATTREZZI := {
 	"zattera": {"nome": "Zattera", "scorta": 4},
 }
 
-const ABILITA := {"F": "Forza", "P": "Percezione", "D": "Destrezza"}
-const RISORSE := {"cibo": "Cibo", "legno": "Legno", "pietra": "Pietra"}
+const _ABILITA_IT := {"F": "Forza", "P": "Percezione", "D": "Destrezza"}
+const _RISORSE_IT := {"cibo": "Cibo", "legno": "Legno", "pietra": "Pietra"}
 const SCORTA_RISORSE := {"cibo": 20, "legno": 12, "pietra": 8}
 
 ## Idee sempre presenti sul banco di lavoro (costo -> attrezzo).
-const IDEE_BASE := [
+const _IDEE_BASE_IT := [
 	{"id": "torcia", "nome": "Torcia", "paga": {"legno": 1}, "attrezzo": "torcia"},
 	{"id": "amigdala", "nome": "Amigdala", "paga": {"pietra": 1}, "attrezzo": "amigdala"},
 	{"id": "lancia", "nome": "Lancia", "paga": {"legno": 1, "pietra": 1}, "attrezzo": "lancia"},
@@ -33,7 +33,7 @@ const IDEE_BASE := [
 ## Facce dei dadi.
 const DADO := [{"F": 1}, {"F": 2}, {"P": 2}, {"F": 1}, {"P": 1}, {"D": 1}]
 
-const MODULI := {
+const _MODULI_IT := {
 	"A": {"nome": "Caccia grossa", "difficolta": "Facile", "missione": 85, "segreti": [1, 2], "dadi": false,
 		"storia": "Per superare l'inverno dobbiamo fare scorte. Per fortuna le nostre vedette hanno avvistato un branco di mammut vicino al fiume."},
 	"B": {"nome": "Un nuovo mondo", "difficolta": "Facile", "missione": 96, "segreti": [], "idee": [95], "dadi": false,
@@ -56,7 +56,7 @@ const MODULI := {
 		"storia": "La creatura crudele si aggira intorno al nostro accampamento: non siamo al sicuro da nessuna parte!"},
 }
 
-const LIVELLI := [
+const _LIVELLI_IT := [
 	{"nome": "Livello I", "moduli": ["A", "B"]},
 	{"nome": "Livello II", "moduli": ["C", "D"]},
 	{"nome": "Livello III", "moduli": ["E", "F"]},
@@ -66,7 +66,7 @@ const LIVELLI := [
 	{"nome": "Livello VII", "moduli": ["D", "E", "J"]},
 ]
 
-const VARIANTI := {
+const _VARIANTI_IT := {
 	"grande_tribu": {"nome": "Grande tribù", "facile": true, "testo": "Quando ricevi un umano ne peschi 2 e ne scegli 1."},
 	"provviste": {"nome": "Provviste", "facile": true, "testo": "All'inizio 2 idee nel banco di lavoro, 2 legno e 2 pietra nel campo."},
 	"squadra": {"nome": "Lavoro di squadra", "facile": true, "testo": "Quando ti aiutano, scegliete insieme chi scarta le carte."},
@@ -80,7 +80,36 @@ const LUPI := [54, 68, 88, 97, 101, 103, 104, 105, 133, 198]
 ## Carte animale (zoccolo in alto a sinistra): Fame senza fine, Terre lontane.
 const ANIMALI := [45, 47, 49, 52, 57, 59, 62, 67, 23, 24, 32, 78, 82, 84, 121, 162, 165, 167, 169, 171, 94, 136, 119]
 
+static var ATTREZZI := _ATTREZZI_IT
+static var ABILITA := _ABILITA_IT
+static var RISORSE := _RISORSE_IT
+static var IDEE_BASE := _IDEE_BASE_IT
+static var MODULI := _MODULI_IT
+static var LIVELLI := _LIVELLI_IT
+static var VARIANTI := _VARIANTI_IT
 static var _carte := {}
+static var _nomi := {}
+
+
+## Ricrea le viste dai dati originali per non tradurre due volte al cambio di lingua.
+static func aggiorna_lingua() -> void:
+	_carte = {}
+	_nomi = {}
+	ATTREZZI = _ATTREZZI_IT.duplicate(true)
+	ABILITA = _ABILITA_IT.duplicate(true)
+	RISORSE = _RISORSE_IT.duplicate(true)
+	IDEE_BASE = _IDEE_BASE_IT.duplicate(true)
+	MODULI = _MODULI_IT.duplicate(true)
+	LIVELLI = _LIVELLI_IT.duplicate(true)
+	VARIANTI = _VARIANTI_IT.duplicate(true)
+	for tabella in [ABILITA, RISORSE]:
+		for k in tabella:
+			tabella[k] = Lingua.t(tabella[k])
+	for gruppo in [ATTREZZI.values(), IDEE_BASE, MODULI.values(), LIVELLI, VARIANTI.values()]:
+		for riga in gruppo:
+			for k in ["nome", "storia", "difficolta", "testo"]:
+				if riga.has(k):
+					riga[k] = Lingua.t(riga[k])
 
 
 static func carte() -> Dictionary:
@@ -88,8 +117,17 @@ static func carte() -> Dictionary:
 		var f := FileAccess.open("res://data/carte.json", FileAccess.READ)
 		var arr: Array = JSON.parse_string(f.get_as_text())
 		for c in arr:
+			c["chiave"] = c["nome"]
+			c["nome"] = Lingua.carta(int(c["id"]), c["chiave"])
 			_carte[int(c["id"])] = c
+			_nomi[c["chiave"]] = c["nome"]
 	return _carte
+
+
+## Le condizioni e le fonti dei depositi usano sempre la chiave originale.
+static func nome_carta(chiave: String) -> String:
+	carte()
+	return _nomi.get(chiave, chiave)
 
 
 static func carta(id: int) -> Dictionary:

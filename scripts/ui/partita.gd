@@ -29,6 +29,7 @@ var zoom: PanelContainer
 var zoom_img: TextureRect
 var zoom_testo: RichTextLabel
 var zoom_titolo: Label
+var zoom_origine: Rect2
 var tavolo3d = null
 var vista3d := false
 var stato_online: Label
@@ -107,20 +108,20 @@ func _costruisci() -> void:
 	logo.add_theme_font_override("font", UI.font_logo)
 	logo.add_theme_font_size_override("font_size", 34)
 	hb.add_child(logo)
-	barra_giorno = UI.titolo("Giorno 1", 36, UI.PERGAMENA)
+	barra_giorno = UI.titolo(Lingua.t("Giorno 1"), 36, UI.PERGAMENA)
 	barra_giorno.custom_minimum_size.x = 260
 	hb.add_child(barra_giorno)
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hb.add_child(sp)
-	hb.add_child(UI.etichetta("Teschi", 18, UI.CENERE))
+	hb.add_child(UI.etichetta(Lingua.t("Teschi"), 18, UI.CENERE))
 	box_teschi = HBoxContainer.new()
-	box_teschi.tooltip_text = "Al quinto teschio la tribù perde."
+	box_teschi.tooltip_text = Lingua.t("Al quinto teschio la tribù perde.")
 	hb.add_child(box_teschi)
-	hb.add_child(UI.etichetta("Pittura rupestre", 18, UI.CENERE))
+	hb.add_child(UI.etichetta(Lingua.t("Pittura rupestre"), 18, UI.CENERE))
 	box_pittura = HBoxContainer.new()
 	box_pittura.add_theme_constant_override("separation", 0)
-	box_pittura.tooltip_text = "Con 5 pezzi la pittura è completa e la tribù vince."
+	box_pittura.tooltip_text = Lingua.t("Con 5 pezzi la pittura è completa e la tribù vince.")
 	hb.add_child(box_pittura)
 	var sp2 := Control.new()
 	sp2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -128,19 +129,19 @@ func _costruisci() -> void:
 	box_risorse = HBoxContainer.new()
 	box_risorse.add_theme_constant_override("separation", 12)
 	hb.add_child(box_risorse)
-	var b3d := UI.bottone("Vista 3D", 18)
+	var b3d := UI.bottone(Lingua.t("Vista 3D"), 18)
 	b3d.toggle_mode = true
 	b3d.toggled.connect(_imposta_3d)
 	b3d.name = "B3D"
 	hb.add_child(b3d)
-	b_pannello = UI.bottone("Nascondi pannello", 18)
-	b_pannello.tooltip_text = "Mostra o nasconde il pannello di sinistra (Campo, Banco di lavoro, Natura)"
+	b_pannello = UI.bottone(Lingua.t("Nascondi pannello"), 18)
+	b_pannello.tooltip_text = Lingua.t("Mostra o nasconde il pannello di sinistra (Campo, Banco di lavoro, Natura)")
 	b_pannello.pressed.connect(func(): _mostra_pannello(not colonna_sx.visible))
 	hb.add_child(b_pannello)
-	var breg := UI.bottone("Regole", 18)
+	var breg := UI.bottone(Lingua.t("Regolamento"), 18)
 	breg.pressed.connect(_mostra_regole)
 	hb.add_child(breg)
-	var bmenu := UI.bottone("Menu", 18)
+	var bmenu := UI.bottone(Lingua.t("Menu"), 18)
 	bmenu.pressed.connect(_torna_menu)
 	hb.add_child(bmenu)
 	# ---- corpo
@@ -223,16 +224,18 @@ func _costruisci() -> void:
 	zoom_titolo = UI.titolo("", 34, UI.OCRA)
 	zoom_titolo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	zv.add_child(zoom_titolo)
-	zoom_img = UI.immagine(null, 286, 440)
+	zoom_img = UI.immagine(null, 324, 500)
 	zv.add_child(zoom_img)
 	zoom_testo = RichTextLabel.new()
 	zoom_testo.bbcode_enabled = true
 	zoom_testo.fit_content = true
-	zoom_testo.custom_minimum_size = Vector2(300, 10)
+	zoom_testo.custom_minimum_size = Vector2(348, 10)
 	zoom_testo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	zoom_testo.add_theme_font_size_override("normal_font_size", 18)
 	zoom_testo.add_theme_font_size_override("bold_font_size", 18)
+	zoom_testo.add_theme_font_size_override("italics_font_size", 18)
 	zv.add_child(zoom_testo)
+	zoom.resized.connect(_posiziona_zoom)
 	# dadi
 	overlay_dadi = CenterContainer.new()
 	overlay_dadi.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -281,7 +284,7 @@ func _aggiorna() -> void:
 	_da_aggiornare = false
 	if motore == null:
 		return
-	barra_giorno.text = "Giorno %d — %s" % [motore.giorno, {"giorno": "si esplora", "notte": "notte", "fine": "fine", "preparazione": "preparazione"}.get(motore.fase, "")]
+	barra_giorno.text = Lingua.t("Giorno %d — %s") % [motore.giorno, {"giorno": Lingua.t("si esplora"), "notte": Lingua.t("notte"), "fine": Lingua.t("fine"), "preparazione": Lingua.t("preparazione")}.get(motore.fase, "")]
 	_svuota(box_teschi)
 	for k in 5:
 		var t := UI.immagine(UI.attrezzo_tex("teschio"), 34, 34)
@@ -296,7 +299,7 @@ func _aggiorna() -> void:
 		box_pittura.add_child(p)
 	_svuota(box_risorse)
 	for r in ["cibo", "legno", "pietra"]:
-		box_risorse.add_child(UI.contatore(UI.icona(r), motore.risorse[r], 24, "%s nel campo" % Dati.RISORSE[r]))
+		box_risorse.add_child(UI.contatore(UI.icona(r), motore.risorse[r], 24, Lingua.t("%s nel campo") % Dati.RISORSE[r]))
 	_aggiorna_colonna_sx()
 	_aggiorna_colonna_dx()
 	_aggiorna_gruppi()
@@ -323,27 +326,27 @@ func _sezione(dove: VBoxContainer, titolo: String) -> VBoxContainer:
 func _aggiorna_colonna_sx() -> void:
 	_svuota(col_sx)
 	# Campo: mazzi
-	var v := _sezione(col_sx, "Campo")
+	var v := _sezione(col_sx, Lingua.t("Campo"))
 	var hm := HBoxContainer.new()
 	hm.add_theme_constant_override("separation", 8)
 	v.add_child(hm)
-	for x in [["Umani", 1, motore.mazzo_umani.size()], ["Sogni", 2, motore.mazzo_sogni.size()], ["Idee", 3, motore.mazzo_idee.size()]]:
+	for x in [[Lingua.t("Umani"), 1, motore.mazzo_umani.size()], [Lingua.t("Sogni"), 2, motore.mazzo_sogni.size()], [Lingua.t("Idee"), 3, motore.mazzo_idee.size()]]:
 		var cv := VBoxContainer.new()
 		var im := _dorso(x[1], 82, 126)
-		im.tooltip_text = "%s: %d carte nel mazzo" % [x[0], x[2]]
+		im.tooltip_text = Lingua.t("%s: %d carte nel mazzo") % [x[0], x[2]]
 		cv.add_child(im)
 		var l := UI.etichetta("%s %d" % [x[0], x[2]], 16, UI.CENERE)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		cv.add_child(l)
 		hm.add_child(cv)
 	if not motore.guerriere.is_empty():
-		v.add_child(UI.etichetta("Guerriere di guardia: %d (danni alla prima: %d)" % [motore.guerriere.size(), motore.guerriere_danni], 16, UI.PERGAMENA))
+		v.add_child(UI.etichetta(Lingua.t("Guerriere di guardia: %d (danni alla prima: %d)") % [motore.guerriere.size(), motore.guerriere_danni], 16, UI.PERGAMENA))
 		var hg := HBoxContainer.new()
 		for g in motore.guerriere:
 			hg.add_child(_carta(g, 60, 92))
 		v.add_child(hg)
 	# Banco di lavoro
-	var b := _sezione(col_sx, "Banco di lavoro")
+	var b := _sezione(col_sx, Lingua.t("Banco di lavoro"))
 	for idea in Dati.IDEE_BASE:
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 6)
@@ -354,7 +357,7 @@ func _aggiorna_colonna_sx() -> void:
 			for k in int(idea["paga"][r]):
 				costo.add_child(UI.immagine(UI.icona(r), 34, 34))
 		h.add_child(costo)
-		h.tooltip_text = "%s: %s (attrezzo: %s)" % [idea["nome"], motore._testo_paga(idea["paga"]), _testo_attrezzo(idea["attrezzo"])]
+		h.tooltip_text = Lingua.t("%s: %s (attrezzo: %s)") % [idea["nome"], motore._testo_paga(idea["paga"]), _testo_attrezzo(idea["attrezzo"])]
 		h.mouse_filter = Control.MOUSE_FILTER_PASS
 		b.add_child(h)
 	var fl := HFlowContainer.new()
@@ -369,57 +372,57 @@ func _aggiorna_colonna_sx() -> void:
 			cv.add_child(UI.contatore(UI.attrezzo_tex(t), motore.banco_attrezzi.get(t, 0), 26, Dati.nome_attrezzo(t)))
 		fl.add_child(cv)
 	if motore.banco.is_empty():
-		b.add_child(UI.etichetta("Nessuna idea nuova: trovale nelle Case.", 16, UI.CENERE))
+		b.add_child(UI.etichetta(Lingua.t("Nessuna idea nuova: trovale nelle Case."), 16, UI.CENERE))
 	# Natura: scarti
-	var n := _sezione(col_sx, "Natura")
+	var n := _sezione(col_sx, Lingua.t("Natura"))
 	var hn := HBoxContainer.new()
 	hn.add_theme_constant_override("separation", 10)
 	n.add_child(hn)
 	var cop := VBoxContainer.new()
 	var ultimo_cop: int = motore.scarti_coperti[-1] if not motore.scarti_coperti.is_empty() else -1
 	cop.add_child(_dorso(int(motore.C[ultimo_cop]["dorso"]) if ultimo_cop >= 0 else 6, 70, 108, ultimo_cop < 0))
-	cop.add_child(UI.etichetta("Coperte %d" % motore.scarti_coperti.size(), 15, UI.CENERE))
+	cop.add_child(UI.etichetta(Lingua.t("Coperte %d") % motore.scarti_coperti.size(), 15, UI.CENERE))
 	hn.add_child(cop)
 	var sco := VBoxContainer.new()
 	if motore.scarti_scoperti.is_empty():
 		sco.add_child(_vuoto(70, 108))
 	else:
 		sco.add_child(_carta(motore.scarti_scoperti[-1], 70, 108))
-	sco.add_child(UI.etichetta("Scoperte %d" % motore.scarti_scoperti.size(), 15, UI.CENERE))
+	sco.add_child(UI.etichetta(Lingua.t("Scoperte %d") % motore.scarti_scoperti.size(), 15, UI.CENERE))
 	hn.add_child(sco)
 	var cim := VBoxContainer.new()
 	if motore.cimitero.is_empty():
 		cim.add_child(_vuoto(70, 108))
 	else:
 		cim.add_child(_carta(motore.cimitero[-1], 70, 108))
-	cim.add_child(UI.etichetta("Cimitero %d" % motore.cimitero.size(), 15, UI.CENERE))
+	cim.add_child(UI.etichetta(Lingua.t("Cimitero %d") % motore.cimitero.size(), 15, UI.CENERE))
 	hn.add_child(cim)
 	if not motore.fiume.is_empty():
 		var fv := VBoxContainer.new()
 		fv.add_child(_dorso(int(motore.C[motore.fiume[0]]["dorso"]), 70, 108))
-		fv.add_child(UI.etichetta("Grande fiume %d" % motore.fiume.size(), 15, UI.CENERE))
+		fv.add_child(UI.etichetta(Lingua.t("Grande fiume %d") % motore.fiume.size(), 15, UI.CENERE))
 		hn.add_child(fv)
 
 
 func _aggiorna_colonna_dx() -> void:
 	_svuota(col_dx)
-	var v := _sezione(col_dx, "Notte")
-	v.add_child(UI.etichetta("Missioni (ogni notte, una azione ciascuna):", 16, UI.CENERE))
+	var v := _sezione(col_dx, Lingua.t("Notte"))
+	v.add_child(UI.etichetta(Lingua.t("Missioni (ogni notte, una azione ciascuna):"), 16, UI.CENERE))
 	var hm := HFlowContainer.new()
 	hm.add_theme_constant_override("h_separation", 6)
 	v.add_child(hm)
 	for m in motore.missioni:
 		hm.add_child(_carta(m, 92, 141))
-	var sg := "Segreti da scoprire: " + (", ".join(motore.segreti.map(func(x): return str(x))) if not motore.segreti.is_empty() else "nessuno")
+	var sg := Lingua.t("Segreti da scoprire: ") + (Lingua.t(", ").join(motore.segreti.map(func(x): return str(x))) if not motore.segreti.is_empty() else Lingua.t("nessuno"))
 	var ls := UI.etichetta(sg, 16, UI.PERGAMENA)
 	ls.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(ls)
 	if motore.moduli.has("J"):
-		v.add_child(UI.etichetta("La belva è %s." % ("FURIOSA" if motore.belva_furiosa else "calma"), 17, UI.RUGGINE if motore.belva_furiosa else UI.CENERE, true))
+		v.add_child(UI.etichetta(Lingua.t("La belva è %s.") % (Lingua.t("FURIOSA") if motore.belva_furiosa else Lingua.t("calma")), 17, UI.RUGGINE if motore.belva_furiosa else UI.CENERE, true))
 		if motore.attesa.has(Dati.segreto_id(22)):
-			v.add_child(UI.etichetta("Tigre dai denti a sciabola: %d danni su 5" % motore.tigre_danni, 17, UI.PERGAMENA, true))
+			v.add_child(UI.etichetta(Lingua.t("Tigre dai denti a sciabola: %d danni su 5") % motore.tigre_danni, 17, UI.PERGAMENA, true))
 	if not motore.attesa.is_empty():
-		var a := _sezione(col_dx, "In attesa")
+		var a := _sezione(col_dx, Lingua.t("In attesa"))
 		var fl := HFlowContainer.new()
 		fl.add_theme_constant_override("h_separation", 6)
 		fl.add_theme_constant_override("v_separation", 6)
@@ -433,12 +436,12 @@ func _aggiorna_colonna_dx() -> void:
 				if not String(k).contains("@"):
 					testo.append("%d %s" % [dep[k], Dati.RISORSE.get(k, Dati.nome_attrezzo(k)).to_lower()])
 			if not testo.is_empty():
-				var l := UI.etichetta("Sopra: " + ", ".join(testo), 14, UI.OCRA)
+				var l := UI.etichetta(Lingua.t("Sopra: ") + Lingua.t(", ").join(testo), 14, UI.OCRA)
 				l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				l.custom_minimum_size.x = 88
 				cv.add_child(l)
 			fl.add_child(cv)
-	var r := _sezione(col_dx, "Racconto")
+	var r := _sezione(col_dx, Lingua.t("Racconto"))
 	registro = RichTextLabel.new()
 	registro.bbcode_enabled = true
 	registro.scroll_following = true
@@ -469,15 +472,15 @@ func _area_giocatore(i: int) -> Control:
 	var h := HBoxContainer.new()
 	v.add_child(h)
 	h.add_child(UI.titolo(g["nome"], 32, UI.OCRA if attivo else UI.PERGAMENA))
-	var info := "  IA" if g["ia"] else ""
+	var info := Lingua.t("  IA") if g["ia"] else ""
 	if g["dorme"]:
-		info += "  · dorme"
+		info += Lingua.t("  · dorme")
 	h.add_child(UI.etichetta(info, 17, UI.CENERE))
 	var ab := motore.abilita_permanenti([i])
 	var spazio := Control.new()
 	spazio.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(spazio)
-	h.add_child(UI.etichetta("Forza %d · Percezione %d · Destrezza %d" % [ab["F"], ab["P"], ab["D"]], 17, UI.PERGAMENA, true))
+	h.add_child(UI.etichetta(Lingua.t("Forza %d · Percezione %d · Destrezza %d") % [ab["F"], ab["P"], ab["D"]], 17, UI.PERGAMENA, true))
 	var corpo := HBoxContainer.new()
 	corpo.add_theme_constant_override("separation", 10)
 	v.add_child(corpo)
@@ -485,7 +488,7 @@ func _area_giocatore(i: int) -> Control:
 	var mv := VBoxContainer.new()
 	mv.add_theme_constant_override("separation", 2)
 	corpo.add_child(mv)
-	mv.add_child(UI.etichetta("Mazzo: %d carte" % g["mazzo"].size(), 15, UI.CENERE))
+	mv.add_child(UI.etichetta(Lingua.t("Mazzo: %d carte") % g["mazzo"].size(), 15, UI.CENERE))
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", -18)
 	mv.add_child(top)
@@ -500,7 +503,7 @@ func _area_giocatore(i: int) -> Control:
 			d.modulate = Color(1.15, 1.1, 0.95)
 			var kk: int = k
 			d.gui_input.connect(func(ev): if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT: _scegli_indice_carta(kk))
-			d.tooltip_text = "Esplora questo luogo (%s)" % motore._nome_dorso(id)
+			d.tooltip_text = Lingua.t("Esplora questo luogo (%s)") % motore._nome_dorso(id)
 		top.add_child(d)
 	if g["mazzo"].size() > quante:
 		var resto := HFlowContainer.new()
@@ -510,13 +513,13 @@ func _area_giocatore(i: int) -> Control:
 		for k in range(quante, g["mazzo"].size()):
 			var id2: int = g["mazzo"][k]
 			var dd := _dorso(int(motore.C[id2]["dorso"]), 22, 34)
-			dd.tooltip_text = "Carta %d: %s" % [k + 1, motore._nome_dorso(id2)]
+			dd.tooltip_text = Lingua.t("Carta %d: %s") % [k + 1, motore._nome_dorso(id2)]
 			resto.add_child(dd)
 		mv.add_child(resto)
 	# carta scoperta
 	var sv := VBoxContainer.new()
 	corpo.add_child(sv)
-	sv.add_child(UI.etichetta("Scoperta", 15, UI.CENERE))
+	sv.add_child(UI.etichetta(Lingua.t("Scoperta"), 15, UI.CENERE))
 	if g["rivelata"] >= 0:
 		var c := _carta(g["rivelata"], 128 * sc, 197 * sc)
 		sv.add_child(c)
@@ -535,7 +538,7 @@ func _area_giocatore(i: int) -> Control:
 		v.add_child(gv)
 	else:
 		corpo.add_child(gv)
-	gv.add_child(UI.etichetta("Gruppo", 15, UI.CENERE))
+	gv.add_child(UI.etichetta(Lingua.t("Gruppo"), 15, UI.CENERE))
 	var fl := HFlowContainer.new()
 	fl.add_theme_constant_override("h_separation", 4)
 	fl.add_theme_constant_override("v_separation", 4)
@@ -569,7 +572,7 @@ func _carta_gruppo(i: int, id: int, sc := 1.0) -> Control:
 			t.modulate = Color(1.15, 1.0, 1.0)
 			hb.add_child(t)
 		box.add_child(hb)
-		box.tooltip_text = "%d dann%s" % [d, "o" if d == 1 else "i"]
+		box.tooltip_text = Lingua.quantita("%d danno subito", "%d danni subiti", d)
 	return box
 
 
@@ -577,24 +580,24 @@ func _testo_attrezzo(t: String) -> String:
 	var a: Dictionary = Dati.ATTREZZI.get(t, {})
 	var parti := []
 	for s in a.get("perm", {}):
-		parti.append("+%d %s sempre" % [a["perm"][s], Dati.ABILITA[s]])
+		parti.append(Lingua.t("+%d %s sempre") % [a["perm"][s], Dati.ABILITA[s]])
 	for s in a.get("uso", {}):
 		if s == "X":
-			parti.append("si consuma per +1 a un'abilità a scelta")
+			parti.append(Lingua.t("si consuma per +1 a un'abilità a scelta"))
 		else:
-			parti.append("si consuma per +%d %s" % [a["uso"][s], Dati.ABILITA[s]])
+			parti.append(Lingua.t("si consuma per +%d %s") % [a["uso"][s], Dati.ABILITA[s]])
 	if a.has("para"):
-		parti.append("si consuma per parare fino a %d danni" % a["para"])
+		parti.append(Lingua.t("si consuma per parare fino a %d danni") % a["para"])
 	if a.has("cura"):
-		parti.append("si consuma per curare fino a %d danni" % a["cura"])
+		parti.append(Lingua.t("si consuma per curare fino a %d danni") % a["cura"])
 	match t:
 		"talismano":
-			parti.append("si consuma per ignorare un pericolo scoperto")
+			parti.append(Lingua.t("si consuma per ignorare un pericolo scoperto"))
 		"tenda":
-			parti.append("riparo richiesto da alcune carte")
+			parti.append(Lingua.t("riparo richiesto da alcune carte"))
 		"zattera":
-			parti.append("permette di scoprire le carte del Grande fiume")
-	return ", ".join(parti)
+			parti.append(Lingua.t("permette di scoprire le carte del Grande fiume"))
+	return Lingua.t(", ").join(parti)
 
 
 # =====================================================================================
@@ -643,12 +646,20 @@ func _mostra_zoom_rect(id: int, r: Rect2) -> void:
 	zoom_titolo.text = c["nome"]
 	zoom_img.texture = UI.carta_tex(id)
 	var t := "[b]%s[/b]\n" % _tipo_carta(c)
-	t += motore.descrivi_carta(id).replace("\n", "\n• ").insert(0, "• ") if c["tipo"] != "U" else motore.descrivi_carta(id)
-	if c.get("spiegazione", false):
-		t += "\n[i]%s[/i]" % Spiegazioni.testo(id)
+	var descrizione := motore.descrivi_carta(id)
+	if not descrizione.is_empty():
+		t += descrizione.replace("\n", "\n• ").insert(0, "• ") if c["tipo"] != "U" else descrizione
+	if Spiegazioni.testo(id) != "":
+		t += ("\n" if not descrizione.is_empty() else "") + "[i]%s[/i]" % Spiegazioni.testo(id)
+	zoom_origine = r
 	zoom_testo.text = t
 	zoom.visible = true
 	zoom.reset_size()
+	_posiziona_zoom()
+
+
+func _posiziona_zoom() -> void:
+	var r := zoom_origine
 	var vp := get_viewport_rect().size
 	var pos := Vector2(r.end.x + 12, r.position.y - 60)
 	if pos.x + zoom.size.x > vp.x:
@@ -659,15 +670,17 @@ func _mostra_zoom_rect(id: int, r: Rect2) -> void:
 
 
 func _tipo_carta(c: Dictionary) -> String:
-	var tipo: String = {"A": "Azione", "P": "Pericolo (non si può ignorare)", "U": "Umano", "M": "Missione notturna", "I": "Idea", "G": "Segreto", "Z": "Carta in attesa"}.get(c["tipo"], "")
+	var tipo: String = {"A": Lingua.t("Azione"), "P": Lingua.t("Pericolo (non si può ignorare)"), "U": Lingua.t("Umano"), "M": Lingua.t("Missione notturna"), "I": Lingua.t("Idea"), "G": Lingua.t("Segreto"), "Z": Lingua.t("Carta in attesa")}.get(c["tipo"], "")
 	var mod: String = c["modulo"]
 	var dove := ""
 	if mod == "5":
-		return "Segreto n. %d" % (int(c["id"]) - 220) + ("" if c["tipo"] == "G" else " — " + tipo)
+		return Lingua.t("Segreto n. %d") % (int(c["id"]) - 220) + ("" if c["tipo"] == "G" else " — " + tipo)
 	if Dati.MODULI.has(mod):
-		dove = "modulo %s, %s" % [mod, Dati.MODULI[mod]["nome"]]
+		dove = Lingua.t("modulo %s, %s") % [mod, Dati.MODULI[mod]["nome"]]
 	else:
-		dove = {"1": "carta base", "2": "umano", "3": "sogno", "4": "idea", "5": "segreto"}.get(mod, "")
+		dove = {"1": Lingua.t("carta base"), "2": Lingua.t("umano"), "3": Lingua.t("sogno"), "4": Lingua.t("idea"), "5": Lingua.t("segreto")}.get(mod, "")
+	if mod == "2" and c["tipo"] == "U" or mod == "4" and c["tipo"] == "I":
+		return tipo
 	return "%s — %s" % [tipo, dove]
 
 
@@ -700,7 +713,7 @@ func _mostra_richiesta(posto: int, req: Dictionary) -> void:
 	for g in motore.giocatori:
 		if not g["ia"]:
 			piu_persone += 1
-	scelta_testo.text = (("Tocca a %s. " % nome) if piu_persone > 1 else "") + req.get("testo", "")
+	scelta_testo.text = ((Lingua.t("Tocca a %s. ") % nome) if piu_persone > 1 else "") + req.get("testo", "")
 	_svuota(scelta_opzioni)
 	var opz: Array = req.get("opzioni", [])
 	if req.get("tipo", "") == "visione":
@@ -713,8 +726,7 @@ func _mostra_richiesta(posto: int, req: Dictionary) -> void:
 	for k in opz.size():
 		var b := UI.bottone(("%d. " % (k + 1) if k < 9 else "") + opz[k]["testo"], 19)
 		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		var testo: String = opz[k]["testo"]
-		if testo.begins_with("[negativa]"):
+		if opz[k].get("voce", {}).get("neg", false):
 			b.add_theme_color_override("font_color", Color(1.0, 0.72, 0.62))
 		b.pressed.connect(_premi.bind(k))
 		scelta_opzioni.add_child(b)
@@ -724,7 +736,7 @@ func _mostra_richiesta(posto: int, req: Dictionary) -> void:
 func mostra_pensiero(posto: int, req: Dictionary) -> void:
 	if _in_attesa:
 		return
-	scelta_titolo.text = "%s ci pensa…" % motore.giocatori[posto]["nome"]
+	scelta_titolo.text = Lingua.t("%s ci pensa…") % motore.giocatori[posto]["nome"]
 	scelta_testo.text = String(req.get("titolo", ""))
 	_svuota(scelta_opzioni)
 
@@ -797,7 +809,7 @@ func _mostra_dadi(facce: Array) -> void:
 	overlay_dadi.add_child(p)
 	var v := VBoxContainer.new()
 	p.add_child(v)
-	v.add_child(UI.titolo("Dadi", 36, UI.OCRA))
+	v.add_child(UI.titolo(Lingua.t("Dadi"), 36, UI.OCRA))
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 14)
 	v.add_child(h)
@@ -813,7 +825,7 @@ func _mostra_dadi(facce: Array) -> void:
 		h.add_child(im)
 		var tw := create_tween()
 		tw.tween_property(im, "rotation", randf_range(-0.15, 0.15), 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	v.add_child(UI.etichetta("I requisiti salgono di: " + motore._descrivi_dadi(facce), 18, UI.PERGAMENA))
+	v.add_child(UI.etichetta(Lingua.t("I requisiti salgono di: ") + motore._descrivi_dadi(facce), 18, UI.PERGAMENA))
 	p.modulate.a = 0.0
 	var tw2 := create_tween()
 	tw2.tween_property(p, "modulate:a", 1.0, 0.15)
@@ -842,7 +854,8 @@ func _alla_fine(esito: String) -> void:
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	p.add_child(v)
 	var vinto := esito == "vittoria"
-	var t := UI.titolo("La pittura rupestre è completa!" if vinto else "La tribù non ce l'ha fatta", 64, UI.OCRA if vinto else UI.RUGGINE)
+	var vittoria := Lingua.t("Avete sconfitto la tigre dai denti a sciabola!") if motore.moduli.has("J") else Lingua.t("La pittura rupestre è completa!")
+	var t := UI.titolo(vittoria if vinto else Lingua.t("La tribù non ce l'ha fatta"), 64, UI.OCRA if vinto else UI.RUGGINE)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t)
 	var hp := HBoxContainer.new()
@@ -853,23 +866,23 @@ func _alla_fine(esito: String) -> void:
 			im.modulate = Color(0.3, 0.25, 0.2, 0.4)
 		hp.add_child(im)
 	v.add_child(hp)
-	var testo := "Avete resistito %d giorn%s. Teschi: %d su 5. Pezzi di pittura: %d su 5." % [motore.giorno, "o" if motore.giorno == 1 else "i", motore.teschi, motore.vittorie]
+	var testo := Lingua.t("Giorni: %d. Teschi: %d su 5. Pezzi di pittura: %d su 5.") % [motore.giorno, motore.teschi, motore.vittorie]
 	var lt := UI.etichetta(testo, 22, UI.PERGAMENA)
 	lt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(lt)
 	var risultati := _conquiste()
 	if not risultati.is_empty():
-		var lc := UI.etichetta("Conquiste: " + ", ".join(risultati), 20, UI.OCRA)
+		var lc := UI.etichetta(Lingua.t("Conquiste: ") + Lingua.t(", ").join(risultati), 20, UI.OCRA)
 		lc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(lc)
 	var hb := HBoxContainer.new()
 	hb.alignment = BoxContainer.ALIGNMENT_CENTER
 	hb.add_theme_constant_override("separation", 16)
 	v.add_child(hb)
-	var b1 := UI.bottone("Rivedi il tavolo", 22)
+	var b1 := UI.bottone(Lingua.t("Rivedi il tavolo"), 22)
 	b1.pressed.connect(fondo.queue_free)
 	hb.add_child(b1)
-	var b2 := UI.bottone("Torna al menu", 22)
+	var b2 := UI.bottone(Lingua.t("Torna al menu"), 22)
 	b2.pressed.connect(_torna_menu)
 	hb.add_child(b2)
 
@@ -880,26 +893,26 @@ func _conquiste() -> Array:
 	if motore.esito != "vittoria":
 		return out
 	if motore.teschi == 0:
-		out.append("nessun teschio")
+		out.append(Lingua.t("nessun teschio"))
 	if motore.banco.size() >= 6:
-		out.append("6 idee nel banco")
+		out.append(Lingua.t("6 idee nel banco"))
 	if motore.segreti.is_empty():
-		out.append("tutti i segreti scoperti")
+		out.append(Lingua.t("tutti i segreti scoperti"))
 	var feriti := false
 	for g in motore.giocatori:
 		if not g["danni"].is_empty():
 			feriti = true
 	if not feriti:
-		out.append("nessun ferito")
+		out.append(Lingua.t("nessun ferito"))
 	var ris: int = motore.risorse["cibo"] + motore.risorse["legno"] + motore.risorse["pietra"]
 	if ris >= 10:
-		out.append("10 risorse nel campo")
+		out.append(Lingua.t("10 risorse nel campo"))
 	var att := 0
 	for g in motore.giocatori:
 		for t in g["attrezzi"]:
 			att += int(g["attrezzi"][t])
 	if att >= 8:
-		out.append("8 attrezzi")
+		out.append(Lingua.t("8 attrezzi"))
 	return out
 
 
@@ -909,7 +922,7 @@ func _conquiste() -> Array:
 
 func _mostra_pannello(on: bool) -> void:
 	colonna_sx.visible = on
-	b_pannello.text = "Nascondi pannello" if on else "Mostra pannello"
+	b_pannello.text = Lingua.t("Nascondi pannello") if on else Lingua.t("Mostra pannello")
 
 
 func _imposta_3d(on: bool) -> void:
@@ -949,7 +962,7 @@ func online_attesa(s: int) -> void:
 	if s < 0:
 		stato_online.text = ""
 	else:
-		stato_online.text = "In attesa di %s…" % motore.giocatori[s]["nome"]
+		stato_online.text = Lingua.t("In attesa di %s…") % motore.giocatori[s]["nome"]
 
 
 func online_stato(t: String) -> void:
